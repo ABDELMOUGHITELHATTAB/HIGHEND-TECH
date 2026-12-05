@@ -29,6 +29,9 @@ async function init(){
  const products=pr.data,sections=sr.data||[],section=k=>sections.find(s=>s.section_key===k);
  const setVisible=(key,selector)=>{const s=section(key),el=$(selector);if(el&&s)el.hidden=!s.is_enabled;};
  setVisible("hero","#featuredProduct");setVisible("best_sellers","#catalogue");setVisible("campaign",".campaignSlide");setVisible("new_arrivals","#newArrivals");setVisible("offers","#offers");setVisible("categories","#categories");setVisible("shipping","#shipping");setVisible("packs","#packs");setVisible("faq","#faq");
+ const sectionSelectors={best_sellers:"#catalogue",campaign:".campaignSlide",new_arrivals:"#newArrivals",offers:"#offers",categories:"#categories",shipping:"#shipping",packs:"#packs",faq:"#faq"};
+ const main=$("main#top"),ticker=main?.querySelector(".ticker");let anchor=ticker;
+ if(main&&anchor){sections.filter(s=>sectionSelectors[s.section_key]).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)).forEach(s=>{const node=$(sectionSelectors[s.section_key]);if(node){main.insertBefore(node,anchor.nextSibling);anchor=node;}});}
  const best=products.filter(p=>p.is_best_seller).slice(0,4),bestList=best.length?best:products.slice(0,4);
  const newList=products.filter(p=>p.is_new_arrival).slice(0,4);
  const bestGrid=$("#catalogue .productsGrid");if(bestGrid)bestGrid.innerHTML=bestList.map(p=>card(p,best.length?"TOP VENTE":"SÉLECTION")).join("");
