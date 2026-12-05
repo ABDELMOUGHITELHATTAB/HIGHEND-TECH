@@ -24,15 +24,6 @@
       product={id:dbProduct.id,name:dbProduct.name,price:Number(dbProduct.price),image:images[0]?.image_url||defaults.image,images:images.map(x=>x.image_url),category:catSlug,description:dbProduct.short_description||dbProduct.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH."};
     } else { document.querySelector(".orderSection")?.insertAdjacentHTML("afterbegin",'<p class="formNotice">Ce produit n’est plus disponible. Retournez au catalogue pour choisir un autre article.</p>'); }
   }
-  const productId=params.get("product_id");
-  if(productId&&window.HT_SUPABASE){
-    const {data:dbProduct,error:dbError}=await window.HT_SUPABASE.from("products").select("id,name,price,short_description,description,status,categories(name,slug),product_images(image_url,sort_order,is_primary)").eq("id",productId).eq("status","active").maybeSingle();
-    if(dbError)console.warn("[HIGHEND TECH] Product lookup:",dbError.message);
-    if(dbProduct){
-      const imgs=(dbProduct.product_images||[]).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order);
-      product={id:dbProduct.id,name:dbProduct.name,price:Number(dbProduct.price),image:imgs[0]?.image_url||defaults.image,category:dbProduct.categories?.slug||"gadgets",description:dbProduct.short_description||dbProduct.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH."};
-    }else{const n=document.querySelector(".orderSection");if(n)n.insertAdjacentHTML("afterbegin",'<p class="formNotice">Ce produit n’est plus disponible. Retournez au catalogue.</p>');}
-  }
   if (!Number.isFinite(product.price) || product.price < 0) product.price = Number(defaults.price);
   const money = value => `${Number(value || 0).toLocaleString("fr-FR")} DH`;
   const safeText = value => String(value ?? "");
