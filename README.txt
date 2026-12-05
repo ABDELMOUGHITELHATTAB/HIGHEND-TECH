@@ -75,3 +75,25 @@ V18 — HERO FRAME + TYPOGRAPHY
 - Increased typography sizes and contrast across homepage and product detail pages, including mobile breakpoints.
 - Removed the frame PNG overlay from the product detail page; the frame is now CSS.
 - The hero still uses the current demo product image; use a transparent-background product cutout for the cleanest result when replacing demo data.
+
+
+ADMIN DASHBOARD — V1
+--------------------
+- URL : /admin/ (GitHub Pages: /HIGHEND-TECH/admin/)
+- Connexion Supabase Auth obligatoire ; l'accès est limité au profil dont role = admin.
+- Catalogue : ajout, modification, archivage, suppression, images multiples via le bucket product-images, variantes, coût d'achat et stock.
+- Commandes : liste, recherche, statuts, détail, impression et notifications Realtime.
+- Clients : fiche et historique consolidé par numéro de téléphone.
+- Inventaire : ajustements atomiques avec journal de mouvements.
+- Analyses : ventes livrées, coûts produits, charges saisies et résultat estimé.
+- Accueil : produit Hero, sections activables et ordre modifiable ; Best Sellers calculés depuis les commandes livrées, New Arrivals manuels.
+- Réglages : coordonnées, livraison par ville et registre des dépenses.
+- Promotions : gestion des offres de base.
+- La migration admin se trouve dans supabase/migrations/20261205_admin_operations.sql.
+
+IMPORTANT
+---------
+- Les données réelles de la boutique sont encore à saisir ; aucun faux produit ou fausse commande n'a été ajouté.
+- Les commandes provenant d'une fiche produit publiée avec un product_id sont enregistrées par submit_cod_order et le stock est décrémenté côté serveur.
+- Le résultat financier est une estimation qui dépend de la saisie des coûts d'achat et des charges réelles de livraison/activité.
+- Le site reste publié par GitHub Pages uniquement si Settings > Pages pointe vers main / root. La publication distante doit être vérifiée après le déploiement.
