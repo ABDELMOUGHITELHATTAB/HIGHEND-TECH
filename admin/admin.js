@@ -175,8 +175,8 @@ async function saveStock(form){
  const f=new FormData(form),p=state.products.find(x=>x.id===f.get("product_id")),qty=Number(f.get("quantity")),type=f.get("type"),delta=type==="adjustment"?qty:qty;
  if(!p||!qty)throw new Error("Produit ou quantité invalide.");
  if(type!=="adjustment"&&qty<=0)throw new Error("La quantité doit être positive.");const newQty=Number(p.stock_quantity)+delta;if(newQty<0)throw new Error("Le stock ne peut pas devenir négatif.");
- const u=await db.from("products").update({stock_quantity:newQty}).eq("id",p.id);if(u.error)throw u.error;
- const m=await db.from("inventory_movements").insert({product_id:p.id,movement_type:type,quantity_change:delta,reason:String(f.get("reason")||"Ajustement manuel"),created_by:state.user.id});if(m.error)throw m.error;
+ const result=await db.rpc("admin_adjust_inventory",{p_product_id:p.id,p_quantity_change:delta,p_movement_type:type,p_reason:String(f.get("reason")||"Ajustement manuel")});
+ if(result.error)throw result.error;
  closeModal();await loadAll();render();toast("Stock mis à jour.");
 }
 function rateModal(r){openModal(r?"Modifier le tarif":"Ajouter une ville",'<form id="rateForm"><input type="hidden" name="id" value="'+(r?.id||"")+'"><label class="field">Ville<input name="city" required value="'+esc(r?.city||"")+'"></label><label class="field">Frais de livraison (DH)<input name="fee" type="number" min="0" step=".5" required value="'+(r?.fee??"")+'"></label></form>',false,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="rateForm">Enregistrer</button>');}
