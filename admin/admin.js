@@ -52,6 +52,10 @@ async function loadAll(){
  const results=await Promise.all(jobs);
  const names=["products","categories","orders","customers","settings","sections","offers","rates","expenses","items","costs","movements"];
  for(let i=0;i<results.length;i++){if(results[i].error){if(["rates","expenses"].includes(names[i])){state[names[i]]=[];continue;}throw results[i].error;}const key=names[i];if(key==="movements"){state.movementsCount=results[i].count||0;continue;}state[key]=key==="costs"?Object.fromEntries((results[i].data||[]).map(x=>[x.product_id,Number(x.cost_price)])):(key==="settings"?results[i].data:(results[i].data||[]));}
+ const deliveredIds=new Set(state.orders.filter(o=>o.status==="delivered").map(o=>o.id));
+ const ranks={};state.items.forEach(it=>{if(deliveredIds.has(it.order_id))ranks[it.product_id]=(ranks[it.product_id]||0)+Number(it.quantity);});
+ const bestIds=new Set(Object.entries(ranks).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]));
+ await Promise.all(state.products.map(async p=>{const should=bestIds.has(p.id);if(Boolean(p.is_best_seller)!==should){const upd=await db.from("products").update({is_best_seller:should}).eq("id",p.id);if(!upd.error)p.is_best_seller=should;}}));
  $("#pendingBadge").textContent=state.orders.filter(o=>["pending","confirmed","processing"].includes(o.status)).length;
 }
 function navigate(page){state.page=page;$("#pageCrumb").textContent=labels[page]||page;$$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.body.classList.remove("mobile-nav");render();}
