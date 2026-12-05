@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fc"><title>Admin | HIGHEND TECH</title>
+<link rel="icon" href="../favicon-32.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.93.0"></script>
+<script src="../supabase-client.js"></script>
+<script defer src="admin.js"></script>
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <img src="../highend-tech-horizontal.png" alt="HIGHEND TECH" class="login-logo">
+  <div class="eyebrow">ESPACE PRIVÉ · ADMINISTRATION</div><h1>Bienvenue.</h1><p>Connectez-vous pour gérer votre boutique HIGHEND TECH.</p>
+  <form id="loginForm"><label>Email<input id="loginEmail" type="email" autocomplete="username" required placeholder="Votre adresse e-mail"></label><label>Mot de passe<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"></label><button class="btn primary full" type="submit">Accéder au dashboard <span>↗</span></button><div id="loginError" class="form-error" role="alert"></div></form>
+  <a class="back-store" href="../">← Retour à la boutique</a>
+ </div>
+</div>
+<div id="app" class="app-shell" hidden>
+ <aside id="sidebar" class="sidebar">
+  <a class="brand" href="./"><img src="../highend-tech-horizontal.png" alt="HIGHEND TECH"><span>CONTROL CENTER</span></a>
+  <div class="nav-caption">ESPACE DE GESTION</div>
+  <nav id="mainNav">
+   <button class="nav-link active" data-page="overview"><i>⌂</i><span>Vue d'ensemble</span></button>
+   <button class="nav-link" data-page="orders"><i>▤</i><span>Commandes</span><b id="pendingBadge" class="nav-badge">0</b></button>
+   <button class="nav-link" data-page="products"><i>▦</i><span>Produits</span></button>
+   <button class="nav-link" data-page="inventory"><i>◫</i><span>Inventaire</span></button>
+   <button class="nav-link" data-page="customers"><i>♙</i><span>Clients</span></button>
+   <button class="nav-link" data-page="analytics"><i>⌁</i><span>Analyses</span></button>
+   <div class="nav-caption nav-gap">CONFIGURATION</div>
+   <button class="nav-link" data-page="storefront"><i>◈</i><span>Page d'accueil</span></button>
+   <button class="nav-link" data-page="offers"><i>◇</i><span>Promotions</span></button>
+   <button class="nav-link" data-page="settings"><i>⚙</i><span>Paramètres</span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="secure-note"><span class="secure-dot"></span><div><b>Connexion sécurisée</b><small>HIGHEND TECH · ADMIN</small></div></div><button id="logoutBtn" class="logout-btn">↪ <span>Déconnexion</span></button></div>
+ </aside>
+ <div class="main-shell">
+  <header class="topbar"><button id="sidebarToggle" class="icon-btn" aria-label="Réduire le menu">☰</button><div class="breadcrumb"><span>HIGHEND TECH</span><b>/</b><strong id="pageCrumb">Vue d'ensemble</strong></div><div class="top-actions"><span class="live-indicator"><i></i> EN DIRECT</span><button id="themeToggle" class="icon-btn" title="Changer le thème">☾</button><button id="refreshBtn" class="icon-btn" title="Actualiser">↻</button><div class="user-chip"><span class="avatar">HT</span><span><b id="userName">Admin</b><small>Administrateur</small></span></div></div></header>
+  <main id="pageContent" class="page-content"><div class="loading-state"><span class="spinner"></span>Chargement de votre espace…</div></main>
+ </div>
+</div>
+<div id="modalRoot"></div><div id="toastRoot" class="toast-root" aria-live="polite"></div>
+</body></html>
