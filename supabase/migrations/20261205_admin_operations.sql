@@ -89,3 +89,33 @@ begin
  return jsonb_build_object('order_id',v_order_id,'order_number',v_order_number,'subtotal',v_subtotal,'shipping_fee',v_shipping_fee,'total',v_total,'currency','MAD');
 end;
 $function$;
+
+-- Atomic stock adjustments restricted to authenticated store administrators.
+create or replace function public.admin_adjust_inventory(
+ p_product_id uuid,p_quantity_change integer,p_movement_type public.inventory_movement_type,p_reason text default null
+) returns integer language plpgsql security definer set search_path = '' as $function$
+declare v_new_quantity integer;
+begin
+ if not private.is_store_admin() then raise exception 'Administrator access required'; end if;
+ if p_quantity_change=0 then raise exception 'Quantity change cannot be zero'; end if;
+ if p_movement_type='sale' then raise exception 'Sales movements are created by checkout'; end if;
+ if p_movement_type in ('restock','return') and p_quantity_change<0 then raise exception 'This movement must increase stock'; end if;
+ update public.products set stock_quantity=stock_quantity+p_quantity_change where id=p_product_id returning stock_quantity into v_new_quantity;
+ if not found then raise exception 'Product not found'; end if;
+ if v_new_quantity<0 then raise exception 'Stock cannot become negative'; end if;
+ insert into public.inventory_movements(product_id,movement_type,quantity_change,reason,created_by)
+ values(p_product_id,p_movement_type,p_quantity_change,nullif(trim(p_reason),''),(select auth.uid()));
+ return v_new_quantity;
+end;
+$function$;
+revoke all on function public.admin_adjust_inventory(uuid,integer,public.inventory_movement_type,text) from public,anon;
+grant execute on function public.admin_adjust_inventory(uuid,integer,public.inventory_movement_type,text) to authenticated;
+
+-- Enable the private admin's live order notification stream.
+do $publication$
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='orders') then
+  alter publication supabase_realtime add table public.orders;
+ end if;
+end;
+$publication$;
