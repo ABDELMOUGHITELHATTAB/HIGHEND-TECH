@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Finalisez votre demande de commande Atelier Tech.">
+<title>Finaliser ma commande — ATELIER TECH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="checkoutPage">
+<div class="topline">LIVRAISON PARTOUT AU MAROC <i></i> PAIEMENT À LA LIVRAISON <i></i> COMMANDE EN TOUTE SIMPLICITÉ</div>
+<header class="siteHeader checkoutHeader"><a class="logo" href="index.html"><b>A<span>.</span></b><strong>ATELIER <em>TECH</em></strong></a><a class="backShop" href="index.html">← Continuer mes achats</a><span class="secureLabel">COMMANDE SÉCURISÉE <b>✳</b></span></header>
+<main class="checkoutWrap">
+  <div class="checkoutIntro"><p class="eyebrow">PLUS QU'UNE ÉTAPE</p><h1>Finalisons votre<br><i>commande.</i></h1><p>Renseignez vos coordonnées. Notre équipe confirmera avec vous la disponibilité, les frais et le délai de livraison avant expédition.</p></div>
+  <div class="checkoutGrid">
+    <section class="checkoutPanel customerPanel">
+      <div class="panelTitle"><span>01</span><div><h2>Vos coordonnées</h2><p>Pour que votre colis arrive à la bonne adresse.</p></div></div>
+      <form id="checkoutForm" novalidate>
+        <div class="formGrid">
+          <label class="field full">Nom complet <span>*</span><input name="fullName" autocomplete="name" placeholder="Ex. : Sara El Amrani" required minlength="3" maxlength="80"><small class="fieldError"></small></label>
+          <label class="field">Téléphone <span>*</span><div class="phoneInput"><span>🇲🇦 +212</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" required maxlength="16"></div><small class="fieldError"></small></label>
+          <label class="field">Ville <span>*</span><input name="city" autocomplete="address-level2" placeholder="Ex. : Rabat" required maxlength="60"><small class="fieldError"></small></label>
+          <label class="field full">Adresse de livraison <span>*</span><textarea name="address" autocomplete="street-address" placeholder="Quartier, rue, numéro, résidence, étage…" required minlength="8" maxlength="240" rows="3"></textarea><small class="fieldError"></small></label>
+          <label class="field full">Note complémentaire <em>(facultatif)</em><textarea name="note" placeholder="Repère, disponibilité, précision utile…" maxlength="300" rows="2"></textarea></label>
+        </div>
+        <div class="paymentChoice"><span class="paymentIcon">▣</span><div><b>Paiement à la livraison</b><small>Vous réglez à la réception, selon les modalités confirmées par notre équipe.</small></div><span class="paymentCheck">✓</span></div>
+        <p class="privacyNote">Vos informations servent uniquement à traiter et confirmer cette demande de commande.</p>
+        <button class="placeOrder" type="submit"><span>Envoyer ma demande de commande</span><b>↗</b></button>
+        <p class="formNotice" id="formNotice" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+    <aside class="checkoutPanel summaryPanel">
+      <div class="panelTitle"><span>02</span><div><h2>Votre sélection</h2><p id="summaryCount">0 article</p></div></div>
+      <div id="checkoutItems" class="checkoutItems"></div>
+      <div class="summaryTotals"><div><span>Sous-total</span><b id="checkoutSubtotal">0 DH</b></div><div><span>Livraison</span><b class="toConfirm">À confirmer</b></div><div class="grandTotal"><span>Total produits</span><strong id="checkoutTotal">0 DH</strong></div></div>
+      <div class="summaryTrust"><span>✓</span><p><b>Aucune surprise</b><small>Le montant de livraison sera communiqué et validé avec vous avant l'expédition.</small></p></div>
+      <a class="editCart" href="index.html">← Modifier mon panier</a>
+    </aside>
+  </div>
+  <div class="checkoutFootnote"><span>ATELIER TECH</span><span>UNE EXPÉRIENCE SIMPLE, DU CHOIX À LA LIVRAISON.</span><a href="index.html#faq">Besoin d'aide ?</a></div>
+</main>
+<script src="js/checkout.js"></script>
+</body></html>
