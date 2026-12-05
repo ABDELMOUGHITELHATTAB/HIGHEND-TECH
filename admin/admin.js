@@ -1,0 +1,246 @@
+(() => {
+"use strict";
+const $ = (s,root=document) => root.querySelector(s);
+const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+const db = window.HT_SUPABASE;
+const state = {user:null,profile:null,page:"overview",products:[],categories:[],orders:[],customers:[],settings:null,sections:[],offers:[],rates:[],expenses:[],items:[],costs:{},theme:localStorage.getItem("ht-admin-theme")||"light",range:"month"};
+const labels = {overview:"Vue d'ensemble",orders:"Commandes",products:"Produits",inventory:"Inventaire",customers:"Clients",analytics:"Analyses",storefront:"Page d'accueil",offers:"Promotions",settings:"Paramètres"};
+const money = n => new Intl.NumberFormat("fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:0}).format(Number(n)||0);
+const date = v => v ? new Date(v).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}) : "—";
+const stamp = v => v ? new Date(v).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
+const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const statusLabel = s => ({pending:"Nouveau",confirmed:"Confirmé",processing:"En préparation",shipped:"Expédié",delivered:"Livré",cancelled:"Annulé",returned:"Retourné"}[s]||s);
+function toast(msg,error=false){const el=document.createElement("div");el.className="toast"+(error?" error":"");el.textContent=msg;$("#toastRoot").append(el);setTimeout(()=>el.remove(),3600);}
+function fail(err){console.error(err);toast(err?.message||"Une erreur est survenue.",true);}
+function pageHead(kicker,title,desc,actions=""){return '<div class="page-heading"><div><div class="section-kicker">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="heading-actions">'+actions+'</div></div>';}
+function btn(text,action,kind="secondary"){return '<button class="btn '+kind+'" data-action="'+action+'">'+text+'</button>';}
+function status(s){return '<span class="status '+esc(s)+'">'+esc(statusLabel(s))+'</span>';}
+function empty(msg){return '<div class="empty-state"><b>'+esc(msg)+'</b>Aucune donnée disponible pour le moment.</div>';}
+async function authStart(){
+ if(!db){$("#loginError").textContent="Connexion Supabase indisponible. Rechargez la page.";return;}
+ const {data:{session}}=await db.auth.getSession();
+ if(session) await enter(session.user);
+ else $("#loginScreen").hidden=false;
+}
+async function enter(user){
+ state.user=user;
+ const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).maybeSingle();
+ if(error) return fail(error);
+ if(!profile || profile.role!=="admin"){await db.auth.signOut();$("#loginError").textContent="Ce compte n'a pas les droits administrateur.";$("#loginScreen").hidden=false;return;}
+ state.profile=profile;
+ $("#userName").textContent=profile.full_name||user.email.split("@")[0];
+ $("#loginScreen").hidden=true;$("#app").hidden=false;
+ document.body.classList.toggle("dark",state.theme==="dark");
+ await loadAll();render();
+}
+async function loadAll(){
+ const jobs=[
+ db.from("products").select("*,categories(name),product_images(id,image_url,sort_order,is_primary)").order("created_at",{ascending:false}),
+ db.from("categories").select("*").order("sort_order"),
+ db.from("orders").select("*").order("created_at",{ascending:false}).limit(500),
+ db.from("customers").select("*").order("created_at",{ascending:false}).limit(1000),
+ db.from("store_settings").select("*").eq("id",1).maybeSingle(),
+ db.from("storefront_sections").select("*").order("sort_order"),
+ db.from("offers").select("*").order("created_at",{ascending:false}),
+ db.from("shipping_rates").select("*").order("city"),
+ db.from("store_expenses").select("*").order("expense_date",{ascending:false}).limit(1000),
+ db.from("order_items").select("*").limit(5000),
+ db.from("product_costs").select("product_id,cost_price")
+ ];
+ const results=await Promise.all(jobs);
+ const names=["products","categories","orders","customers","settings","sections","offers","rates","expenses","items","costs"];
+ for(let i=0;i<results.length;i++){if(results[i].error){if(["rates","expenses"].includes(names[i])){state[names[i]]=[];continue;}throw results[i].error;}const key=names[i];state[key]=key==="costs"?Object.fromEntries((results[i].data||[]).map(x=>[x.product_id,Number(x.cost_price)])):(key==="settings"?results[i].data:(results[i].data||[]));}
+ $("#pendingBadge").textContent=state.orders.filter(o=>["pending","confirmed","processing"].includes(o.status)).length;
+}
+function navigate(page){state.page=page;$("#pageCrumb").textContent=labels[page]||page;$$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.body.classList.remove("mobile-nav");render();}
+function render(){
+ const pages={overview:overviewPage,products:productsPage,orders:ordersPage,inventory:inventoryPage,customers:customersPage,analytics:analyticsPage,storefront:storefrontPage,offers:offersPage,settings:settingsPage};
+ $("#pageContent").innerHTML=(pages[state.page]||overviewPage)();
+}
+function ordersForRange(){
+ const now=new Date(), start=new Date(now);
+ if(state.range==="day")start.setHours(0,0,0,0);
+ else if(state.range==="week")start.setDate(now.getDate()-6);
+ else if(state.range==="month")start.setDate(1);
+ else if(state.range==="year")start.setMonth(0,1);
+ return state.orders.filter(o=>new Date(o.created_at)>=start && o.status==="delivered");
+}
+function overviewPage(){
+ const delivered=state.orders.filter(o=>o.status==="delivered"), revenue=delivered.reduce((n,o)=>n+Number(o.total),0), pending=state.orders.filter(o=>o.status==="pending").length, stock=state.products.reduce((n,p)=>n+Number(p.stock_quantity||0),0), low=state.products.filter(p=>p.status==="active"&&Number(p.stock_quantity)<=Number(p.low_stock_threshold));
+ const recent=state.orders.slice(0,6);
+ const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d;});
+ const daily=days.map(d=>({label:d.toLocaleDateString("fr-FR",{weekday:"short"}),value:delivered.filter(o=>new Date(o.created_at).toDateString()===d.toDateString()).reduce((n,o)=>n+Number(o.total),0)}));
+ const max=Math.max(1,...daily.map(x=>x.value));
+ return pageHead("CENTRE DE CONTRÔLE","Vue d'ensemble","Votre activité HIGHEND TECH, en un coup d'œil.",'<button class="btn secondary" data-action="refresh">↻ Actualiser</button>')+
+ '<div class="stats-grid">'+statCard("Ventes encaissées",money(revenue),"◈","Commandes livrées uniquement")+statCard("Commandes en attente",pending,"▤","À traiter en priorité","gold")+statCard("Produits actifs",state.products.filter(p=>p.status==="active").length,"▦",state.products.length+" références au total")+statCard("Unités en stock",stock,"◫",low.length+" référence(s) en alerte","green")+'</div>'+
+ '<div class="grid-two"><section class="panel"><div class="panel-head"><div><h3>Performance des 7 derniers jours</h3><p>Chiffre d'affaires des commandes livrées</p></div><span class="section-kicker">MAD</span></div><div class="chart-wrap">'+daily.map(x=>'<div class="chart-col"><div class="chart-bar" title="'+money(x.value)+'" style="height:'+Math.max(2,x.value/max*100)+'%"></div><span class="chart-label">'+esc(x.label)+'</span></div>').join("")+'</div></section><section class="panel"><div class="panel-head"><div><h3>À surveiller</h3><p>Points nécessitant votre attention</p></div><span class="section-kicker">ALERTES</span></div><div class="alert-list">'+(low.length?low.slice(0,5).map(p=>'<div class="alert-item"><span class="alert-symbol">!</span><div><b>'+esc(p.name)+'</b><small>Stock : '+p.stock_quantity+' · Seuil : '+p.low_stock_threshold+'</small></div></div>').join(""): '<div class="empty-state">Aucune alerte de stock</div>')+'</div></section></div>'+
+ '<section class="panel"><div class="panel-head"><div><h3>Commandes récentes</h3><p>Les dernières demandes reçues sur votre boutique</p></div><button class="btn secondary" data-page="orders">Toutes les commandes ↗</button></div>'+orderRows(recent)+'</section>';
+}
+function statCard(title,value,icon,foot,tone=""){return '<div class="stat-card" style="--tint:'+(tone==="gold"?"var(--gold)":tone==="green"?"var(--green)":"var(--blue)")+'"><div class="stat-top"><span>'+title+'</span><span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-foot">'+foot+'</div></div>';}
+function orderRows(rows){if(!rows.length)return empty("Aucune commande pour le moment");return '<div class="order-list">'+rows.map(o=>'<div class="order-row"><div class="order-mark">#'+esc(o.order_number)+'</div><div class="order-main"><b>'+esc(o.customer_name)+'</b><small>'+stamp(o.created_at)+' · '+esc(o.shipping_city)+'</small></div><div class="order-amount">'+money(o.total)+'</div>'+status(o.status)+'</div>').join("")+'</div>';}
+function productsPage(){
+ const rows=state.products.map(p=>'<tr><td><div class="product-cell"><img class="product-thumb" src="'+esc(p.product_images?.[0]?.image_url||"")+'" onerror="this.style.opacity=.15" alt=""><div><b>'+esc(p.name)+'</b><small>'+esc(p.sku||"Sans SKU")+'</small></div></div></td><td>'+esc(p.categories?.name||"—")+'</td><td><b>'+money(p.price)+'</b><small>Coût : '+(state.costs[p.id]!==undefined?money(state.costs[p.id]):"Non renseigné")+'</small></td><td>'+Number(p.stock_quantity)+'</td><td><span class="status '+(p.status==="active"?"delivered":p.status==="draft"?"pending":"cancelled")+'">'+({active:"Actif",draft:"Brouillon",archived:"Archivé"}[p.status])+'</span></td><td><div class="actions"><button class="mini-btn" data-action="edit-product" data-id="'+p.id+'" title="Modifier">✎</button><button class="mini-btn" data-action="toggle-product" data-id="'+p.id+'" title="Activer / archiver">◉</button><button class="mini-btn del" data-action="delete-product" data-id="'+p.id+'" title="Supprimer">×</button></div></td></tr>').join("");
+ return pageHead("CATALOGUE","Produits","Gérez votre catalogue, les prix, les variantes et les stocks.",btn("+ Ajouter un produit","new-product","primary"))+
+ '<div class="toolbar"><input id="productSearch" placeholder="Rechercher un produit ou SKU…"><select id="productStatus"><option value="">Tous les statuts</option><option value="active">Actifs</option><option value="draft">Brouillons</option><option value="archived">Archivés</option></select></div>'+
+ '<div class="table-wrap"><table><thead><tr><th>PRODUIT</th><th>CATÉGORIE</th><th>PRIX / COÛT</th><th>STOCK</th><th>STATUT</th><th>ACTIONS</th></tr></thead><tbody id="productRows">'+(rows||"")+'</tbody></table></div>';
+}
+function ordersPage(){
+ return pageHead("VENTES","Commandes","Suivez chaque commande, de la confirmation à la livraison.",'<button class="btn secondary" data-action="export-orders">↓ Export Excel</button>')+
+ '<div class="toolbar"><input id="orderSearch" placeholder="N° commande, client, téléphone…"><select id="orderStatus"><option value="">Tous les statuts</option>'+["pending","confirmed","processing","shipped","delivered","cancelled","returned"].map(s=>'<option value="'+s+'">'+statusLabel(s)+'</option>').join("")+'</select></div>'+
+ '<div class="table-wrap"><table><thead><tr><th>COMMANDE</th><th>CLIENT</th><th>DATE</th><th>TOTAL</th><th>PAIEMENT</th><th>STATUT</th><th>DÉTAILS</th></tr></thead><tbody id="orderRows">'+state.orders.map(orderTableRow).join("")+'</tbody></table></div>';
+}
+function orderTableRow(o){return '<tr data-order="'+o.id+'"><td><b>#'+o.order_number+'</b><small>'+esc(o.source||"website")+'</small></td><td><b>'+esc(o.customer_name)+'</b><small>'+esc(o.customer_phone)+'</small></td><td>'+date(o.created_at)+'</td><td><b>'+money(o.total)+'</b></td><td>À la livraison</td><td><select class="order-status-select" data-id="'+o.id+'">'+["pending","confirmed","processing","shipped","delivered","cancelled","returned"].map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+statusLabel(s)+'</option>').join("")+'</select></td><td><button class="mini-btn" data-action="order-detail" data-id="'+o.id+'">↗</button></td></tr>';}
+function inventoryPage(){
+ const low=state.products.filter(p=>p.status==="active"&&Number(p.stock_quantity)<=Number(p.low_stock_threshold));
+ return pageHead("STOCK","Inventaire","Contrôlez les quantités et conservez l'historique de chaque mouvement.")+
+ '<div class="stats-grid">'+statCard("Références actives",state.products.filter(p=>p.status==="active").length,"▦","Produits publiés")+statCard("Unités disponibles",state.products.reduce((n,p)=>n+Number(p.stock_quantity),0),"◫","Stock actuel")+statCard("Alertes de stock",low.length,"!","Sous le seuil configuré","gold")+statCard("Mouvements enregistrés",state.movementsCount??"—","↕","Historique disponible")+'</div>'+
+ '<div class="toolbar"><input id="inventorySearch" placeholder="Rechercher un produit…"><button class="btn primary" data-action="stock-adjust">＋ Ajuster le stock</button></div>'+
+ '<div class="table-wrap"><table><thead><tr><th>PRODUIT</th><th>SKU</th><th>STOCK ACTUEL</th><th>SEUIL D'ALERTE</th><th>ÉTAT</th><th>ACTION</th></tr></thead><tbody>'+state.products.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.sku||"—")+'</td><td><b>'+p.stock_quantity+'</b></td><td>'+p.low_stock_threshold+'</td><td>'+(Number(p.stock_quantity)<=Number(p.low_stock_threshold)?'<span class="status pending">Stock bas</span>':'<span class="status delivered">Disponible</span>')+'</td><td><button class="mini-btn" data-action="stock-adjust" data-id="'+p.id+'">↕</button></td></tr>').join("")+'</tbody></table></div>';
+}
+function customersPage(){
+ const counts={};state.orders.forEach(o=>{if(o.customer_id){counts[o.customer_id]??={n:0,total:0};counts[o.customer_id].n++;counts[o.customer_id].total+=Number(o.total);}});
+ const rows=state.customers.map(c=>{const x=counts[c.id]||{n:0,total:0};return '<tr><td><b>'+esc(c.full_name)+'</b><small>'+esc(c.email||"")+'</small></td><td>'+esc(c.phone)+'</td><td>'+esc(c.city||"—")+'</td><td>'+x.n+'</td><td><b>'+money(x.total)+'</b></td><td><button class="mini-btn" data-action="customer-detail" data-id="'+c.id+'">↗</button></td></tr>';}).join("");
+ return pageHead("RELATION CLIENT","Clients","Historique et valeur d'achat de votre clientèle.")+
+ '<div class="toolbar"><input id="customerSearch" placeholder="Nom ou numéro de téléphone…"></div><div class="table-wrap"><table><thead><tr><th>CLIENT</th><th>TÉLÉPHONE</th><th>VILLE</th><th>COMMANDES</th><th>ACHATS CUMULÉS</th><th></th></tr></thead><tbody id="customerRows">'+rows+'</tbody></table></div>';
+}
+function analyticsPage(){
+ const list=ordersForRange(),revenue=list.reduce((n,o)=>n+Number(o.total),0);
+ const expense=state.expenses.filter(e=>new Date(e.expense_date)>=rangeStart()).reduce((n,e)=>n+Number(e.amount),0);
+ const costByOrder={};state.items.forEach(it=>{const order=state.orders.find(o=>o.id===it.order_id);if(order&&order.status==="delivered"&&new Date(order.created_at)>=rangeStart()){costByOrder[it.order_id]=(costByOrder[it.order_id]||0)+Number(it.quantity)*Number(state.costs[it.product_id]||0);}});
+ const cost=Object.values(costByOrder).reduce((a,b)=>a+b,0),margin=revenue-cost-expense;
+ const top={};state.items.forEach(it=>{top[it.product_name]=(top[it.product_name]||0)+Number(it.quantity);});
+ const best=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ return pageHead("PILOTAGE","Analyses & rentabilité","Indicateurs calculés à partir des commandes réellement enregistrées.",'<button class="btn secondary" data-action="export-analytics">↓ Export Excel</button>')+
+ '<div class="toolbar"><select id="analyticsRange"><option value="day" '+(state.range==="day"?"selected":"")+'>Aujourd’hui</option><option value="week" '+(state.range==="week"?"selected":"")+'>7 derniers jours</option><option value="month" '+(state.range==="month"?"selected":"")+'>Mois en cours</option><option value="year" '+(state.range==="year"?"selected":"")+'>Année en cours</option></select></div>'+
+ '<div class="stats-grid">'+statCard("Chiffre d'affaires",money(revenue),"◈",list.length+" commandes livrées")+statCard("Coût des produits",money(cost),"▦","Basé sur les coûts renseignés")+statCard("Charges enregistrées",money(expense),"↘","Registre des dépenses")+statCard("Résultat estimé",money(margin),"⌁","Après coûts et charges","green")+'</div>'+
+ '<div class="grid-two"><section class="panel"><div class="panel-head"><div><h3>Meilleures ventes</h3><p>Quantités commandées · historique complet</p></div></div>'+ (best.length?best.map((x,i)=>'<div class="order-row"><div class="order-mark">0'+(i+1)+'</div><div class="order-main"><b>'+esc(x[0])+'</b><small>Unités vendues</small></div><div class="order-amount">'+x[1]+'</div></div>').join(""):empty("Pas encore de ventes"))+'</section><section class="panel"><div class="panel-head"><div><h3>Lecture du résultat</h3><p>Transparence du calcul</p></div></div><div class="detail-grid"><div class="detail-box"><small>Ventes livrées</small><b>'+money(revenue)+'</b></div><div class="detail-box"><small>Coût d'achat</small><b>'+money(cost)+'</b></div><div class="detail-box"><small>Charges saisies</small><b>'+money(expense)+'</b></div><div class="detail-box"><small>Résultat estimé</small><b>'+money(margin)+'</b></div></div><p class="subtle" style="font-size:10px;line-height:1.7;margin-top:15px">Le résultat reste estimatif : renseignez les coûts d'achat et toutes les charges, notamment le coût réel du transporteur. Les frais de livraison facturés au client ne sont pas assimilés au coût transporteur.</p></section></div>';
+}
+function rangeStart(){const d=new Date();if(state.range==="day")d.setHours(0,0,0,0);else if(state.range==="week")d.setDate(d.getDate()-6);else if(state.range==="month")d.setDate(1);else d.setMonth(0,1);return d;}
+function storefrontPage(){
+ const hero=state.sections.find(s=>s.section_key==="hero");
+ return pageHead("EXPÉRIENCE CLIENT","Page d'accueil","Choisissez le produit à la une et organisez les sections de la boutique.")+
+ '<section class="panel"><div class="panel-head"><div><h3>Produit à la une · Hero</h3><p>Le produit mis en avant en haut de la page d'accueil</p></div></div><div class="field"><label>Produit sélectionné</label><select id="heroProduct"><option value="">Aucun produit</option>'+state.products.map(p=>'<option value="'+p.id+'" '+(hero?.selected_product_id===p.id?"selected":"")+'>'+esc(p.name)+'</option>').join("")+'</select></div><div style="margin-top:13px">'+btn("Enregistrer le Hero","save-hero","primary")+'</div></section><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Sections visibles</h3><p>Activez, désactivez et réorganisez les blocs de la boutique.</p></div></div><div id="sectionList">'+state.sections.map(s=>'<div class="section-editor"><div><b>'+esc(s.title||s.section_key)+'</b><small>'+esc(s.section_key)+'</small></div><input class="toggle section-toggle" type="checkbox" data-id="'+s.id+'" '+(s.is_enabled?"checked":"")+'><div class="sort-actions"><button class="mini-btn" data-action="section-up" data-id="'+s.id+'">↑</button> <button class="mini-btn" data-action="section-down" data-id="'+s.id+'">↓</button></div></div>').join("")+'</div></section><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Nouveautés</h3><p>La sélection est manuelle depuis la fiche de chaque produit.</p></div></div><p class="subtle">Activez « New Arrival » dans l'ajout ou la modification d'un produit.</p></section>';
+}
+function offersPage(){
+ return pageHead("OFFRES","Promotions & packs","Créez et gérez vos offres commerciales.",btn("+ Nouvelle promotion","new-offer","primary"))+
+ '<div class="table-wrap"><table><thead><tr><th>OFFRE</th><th>CODE</th><th>TYPE</th><th>VALEUR</th><th>ÉTAT</th><th>ACTIONS</th></tr></thead><tbody>'+state.offers.map(o=>'<tr><td><b>'+esc(o.title)+'</b><small>'+esc(o.description||"")+'</small></td><td>'+esc(o.coupon_code||"—")+'</td><td>'+esc(o.discount_type)+'</td><td>'+o.discount_value+(o.discount_type==="percentage"?"%":" DH")+'</td><td>'+ (o.is_active?'<span class="status delivered">Active</span>':'<span class="status">Inactive</span>')+'</td><td><div class="actions"><button class="mini-btn" data-action="edit-offer" data-id="'+o.id+'">✎</button><button class="mini-btn del" data-action="delete-offer" data-id="'+o.id+'">×</button></div></td></tr>').join("")+'</tbody></table></div>';
+}
+function settingsPage(){
+ const s=state.settings||{};
+ return pageHead("CONFIGURATION","Paramètres du magasin","Coordonnées, livraison, dépenses et préférences de votre boutique.")+
+ '<div class="settings-grid"><section class="setting-card"><h3>Identité & contact</h3><p>Informations affichées aux clients.</p><form id="settingsForm" class="setting-form"><label class="field">Nom du magasin<input name="store_name" value="'+esc(s.store_name||"HIGHEND TECH")+'"></label><label class="field">Téléphone support<input name="support_phone" value="'+esc(s.support_phone||"")+'"></label><label class="field">WhatsApp<input name="whatsapp_phone" value="'+esc(s.whatsapp_phone||"")+'"></label><label class="field">E-mail support<input name="support_email" value="'+esc(s.support_email||"")+'"></label><button class="btn primary">Enregistrer les coordonnées</button></form></section>'+
+ '<section class="setting-card"><h3>Livraison</h3><p>Tarif standard et seuil de livraison gratuite.</p><form id="shippingForm" class="setting-form"><label class="field">Frais par défaut (DH)<input name="default_shipping_fee" type="number" min="0" step=".5" value="'+Number(s.default_shipping_fee||0)+'"></label><label class="field">Livraison gratuite à partir de (DH)<input name="free_shipping_threshold" type="number" min="0" step="1" value="'+(s.free_shipping_threshold??"")+'"></label><button class="btn primary">Enregistrer la livraison</button></form></section></div>'+
+ '<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Tarifs par ville</h3><p>Ces tarifs seront prioritaires sur le tarif par défaut.</p></div><button class="btn secondary" data-action="new-rate">＋ Ajouter une ville</button></div>'+ (state.rates.length?state.rates.map(r=>'<div class="section-editor"><div><b>'+esc(r.city)+'</b><small>'+money(r.fee)+'</small></div><input class="toggle rate-toggle" type="checkbox" data-id="'+r.id+'" '+(r.is_active?"checked":"")+'><div><button class="mini-btn" data-action="edit-rate" data-id="'+r.id+'">✎</button><button class="mini-btn del" data-action="delete-rate" data-id="'+r.id+'">×</button></div></div>').join(""):empty("Aucun tarif par ville"))+'</section>'+
+ '<section class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Registre des dépenses</h3><p>Ajoutez les coûts réels de livraison, emballage, publicité et autres charges pour fiabiliser le résultat.</p></div><button class="btn primary" data-action="new-expense">＋ Ajouter une dépense</button></div>'+ (state.expenses.length?'<div class="table-wrap"><table><thead><tr><th>DATE</th><th>LIBELLÉ</th><th>CATÉGORIE</th><th>MONTANT</th><th></th></tr></thead><tbody>'+state.expenses.slice(0,25).map(e=>'<tr><td>'+date(e.expense_date)+'</td><td><b>'+esc(e.label)+'</b></td><td>'+esc(e.category)+'</td><td><b>'+money(e.amount)+'</b></td><td><button class="mini-btn del" data-action="delete-expense" data-id="'+e.id+'">×</button></td></tr>').join("")+'</tbody></table></div>':empty("Aucune dépense enregistrée"))+'</section>';
+}
+function openModal(title,body,wide=false,foot=""){
+ $("#modalRoot").innerHTML='<div class="modal-backdrop" data-action="close-modal"><section class="modal '+(wide?"wide":"")+'" role="dialog" aria-modal="true"><div class="modal-head"><h2>'+title+'</h2><button class="icon-btn" data-action="close-modal">×</button></div><div class="modal-body">'+body+'</div>'+(foot?'<div class="modal-foot">'+foot+'</div>':"")+'</section></div>';
+}
+function closeModal(){$("#modalRoot").innerHTML="";}
+function productModal(p){
+ const edit=!!p, images=(p?.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url).join("\n");
+ const body='<form id="productForm"><input type="hidden" name="id" value="'+(p?.id||"")+'"><div class="modal-grid"><label class="field full">Nom du produit<input name="name" required value="'+esc(p?.name||"")+'"></label><label class="field">SKU<input name="sku" value="'+esc(p?.sku||"")+'"></label><label class="field">Catégorie<select name="category_id"><option value="">Sans catégorie</option>'+state.categories.map(c=>'<option value="'+c.id+'" '+(p?.category_id===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label class="field">Prix de vente (DH)<input name="price" type="number" min="0" step=".01" required value="'+(p?.price??"")+'"></label><label class="field">Coût d'achat (DH)<input name="cost_price" type="number" min="0" step=".01" value="'+(state.costs[p?.id]??"")+'"></label><label class="field">Quantité en stock<input name="stock_quantity" type="number" min="0" step="1" value="'+(p?.stock_quantity??0)+'"></label><label class="field">Seuil d'alerte<input name="low_stock_threshold" type="number" min="0" value="'+(p?.low_stock_threshold??5)+'"></label><label class="field">Statut<select name="status"><option value="draft" '+(p?.status==="draft"?"selected":"")+'>Brouillon</option><option value="active" '+(p?.status==="active"?"selected":"")+'>Actif</option><option value="archived" '+(p?.status==="archived"?"selected":"")+'>Archivé</option></select></label><label class="field full">Description courte<textarea name="short_description">'+esc(p?.short_description||"")+'</textarea></label><label class="field full">Description détaillée<textarea name="description">'+esc(p?.description||"")+'</textarea></label><label class="field full">Images produit · une URL par ligne<textarea name="images" placeholder="https://…">'+esc(images)+'</textarea></label><label class="field full">Variantes (une par ligne, ex. Noir | 128 Go)<textarea name="variants" placeholder="Noir | 128 Go&#10;Blanc | 256 Go">'+esc(Array.isArray(p?.specifications?.variants)?p.specifications.variants.join("\n"):"")+'</textarea></label><div class="field full" style="display:flex;gap:18px;flex-wrap:wrap"><label class="check-row"><input type="checkbox" name="is_featured" '+(p?.is_featured?"checked":"")+'> Produit à la une</label><label class="check-row"><input type="checkbox" name="is_new_arrival" '+(p?.is_new_arrival?"checked":"")+'> New Arrival</label></div></div></form>';
+ openModal(edit?"Modifier le produit":"Ajouter un produit",body,true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="productForm">Enregistrer le produit</button>');
+}
+async function saveProduct(form){
+ const f=new FormData(form),id=f.get("id"),name=String(f.get("name")).trim(),imgs=String(f.get("images")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ const payload={name,slug:slug(name),sku:String(f.get("sku")||"").trim()||null,category_id:f.get("category_id")||null,price:Number(f.get("price")),stock_quantity:Number(f.get("stock_quantity")||0),low_stock_threshold:Number(f.get("low_stock_threshold")||0),status:f.get("status"),short_description:String(f.get("short_description")||""),description:String(f.get("description")||""),is_featured:f.has("is_featured"),is_new_arrival:f.has("is_new_arrival"),specifications:{variants:String(f.get("variants")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean)}};
+ let result=id?await db.from("products").update(payload).eq("id",id).select("id").single():await db.from("products").insert(payload).select("id").single();
+ if(result.error)throw result.error;const pid=result.data.id;
+ const cost=String(f.get("cost_price")||"").trim();
+ if(cost!==""){const c=await db.from("product_costs").upsert({product_id:pid,cost_price:Number(cost),updated_at:new Date().toISOString()});if(c.error)throw c.error;}
+ if(imgs.length){const del=await db.from("product_images").delete().eq("product_id",pid);if(del.error)throw del.error;const ins=await db.from("product_images").insert(imgs.map((url,i)=>({product_id:pid,image_url:url,sort_order:i,is_primary:i===0})));if(ins.error)throw ins.error;}
+ closeModal();await loadAll();render();toast("Produit enregistré.");
+}
+function orderModal(o){
+ const {data:unused}= {data:null};
+ openModal("Commande #"+o.order_number,'<div class="detail-grid"><div class="detail-box"><small>Client</small><b>'+esc(o.customer_name)+'</b></div><div class="detail-box"><small>Téléphone</small><b>'+esc(o.customer_phone)+'</b></div><div class="detail-box"><small>Ville</small><b>'+esc(o.shipping_city)+'</b></div><div class="detail-box"><small>Date</small><b>'+stamp(o.created_at)+'</b></div><div class="detail-box"><small>Adresse</small><b>'+esc(o.shipping_address)+'</b></div><div class="detail-box"><small>Total</small><b>'+money(o.total)+'</b></div></div><div class="panel-head" style="margin-top:20px"><h3>Articles</h3><span>'+status(o.status)+'</span></div><div id="orderItemsBox">Chargement des articles…</div><p class="subtle" style="margin-top:15px">'+esc(o.customer_note||"Aucune note client")+'</p>',true,'<a class="btn secondary" target="_blank" rel="noopener" href="https://wa.me/'+String(o.customer_phone||"").replace(/\D/g,"")+'">WhatsApp ↗</a><button class="btn secondary" data-action="print-order" data-id="'+o.id+'">Imprimer</button><button class="btn primary" data-action="close-modal">Fermer</button>');
+ db.from("order_items").select("*").eq("order_id",o.id).then(({data,error})=>{$("#orderItemsBox").innerHTML=error?esc(error.message):(data||[]).map(i=>'<div class="order-row"><div class="order-main"><b>'+esc(i.product_name)+'</b><small>'+i.quantity+' × '+money(i.unit_price)+'</small></div><div class="order-amount">'+money(i.line_total)+'</div></div>').join("")||empty("Aucun article");});
+}
+async function adjustStock(id){
+ const p=state.products.find(x=>x.id===id);openModal("Ajuster le stock",'<form id="stockForm"><input type="hidden" name="id" value="'+(id||"")+'"><label class="field">Produit<select name="product_id" required>'+state.products.map(x=>'<option value="'+x.id+'" '+(x.id===id?"selected":"")+'>'+esc(x.name)+' · '+x.stock_quantity+' en stock</option>').join("")+'</select></label><div class="modal-grid" style="margin-top:14px"><label class="field">Type<select name="type"><option value="restock">Réapprovisionnement (+)</option><option value="adjustment">Correction (+/-)</option><option value="return">Retour client (+)</option></select></label><label class="field">Quantité<input name="quantity" type="number" min="1" required></label><label class="field full">Motif<input name="reason" placeholder="Ex. Réception fournisseur"></label></div></form>',false,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="stockForm">Valider le mouvement</button>');
+}
+async function saveStock(form){
+ const f=new FormData(form),p=state.products.find(x=>x.id===f.get("product_id")),qty=Number(f.get("quantity")),type=f.get("type"),delta=type==="adjustment"?qty:qty;
+ if(!p||!qty)throw new Error("Produit ou quantité invalide.");
+ const newQty=Number(p.stock_quantity)+delta;if(newQty<0)throw new Error("Le stock ne peut pas devenir négatif.");
+ const u=await db.from("products").update({stock_quantity:newQty}).eq("id",p.id);if(u.error)throw u.error;
+ const m=await db.from("inventory_movements").insert({product_id:p.id,movement_type:type,quantity_change:delta,reason:String(f.get("reason")||"Ajustement manuel"),created_by:state.user.id});if(m.error)throw m.error;
+ closeModal();await loadAll();render();toast("Stock mis à jour.");
+}
+function rateModal(r){openModal(r?"Modifier le tarif":"Ajouter une ville",'<form id="rateForm"><input type="hidden" name="id" value="'+(r?.id||"")+'"><label class="field">Ville<input name="city" required value="'+esc(r?.city||"")+'"></label><label class="field">Frais de livraison (DH)<input name="fee" type="number" min="0" step=".5" required value="'+(r?.fee??"")+'"></label></form>',false,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="rateForm">Enregistrer</button>');}
+function expenseModal(){openModal("Nouvelle dépense",'<form id="expenseForm"><div class="modal-grid"><label class="field">Date<input name="expense_date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label><label class="field">Montant (DH)<input name="amount" type="number" min="0" step=".01" required></label><label class="field full">Libellé<input name="label" required placeholder="Ex. Livraison transporteur"></label><label class="field">Catégorie<select name="category"><option value="delivery">Livraison</option><option value="packaging">Emballage</option><option value="marketing">Marketing</option><option value="operations">Opérations</option><option value="other">Autre</option></select></label><label class="field full">Note<textarea name="note"></textarea></label></div></form>',false,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="expenseForm">Enregistrer</button>');}
+function offerModal(o){openModal(o?"Modifier la promotion":"Nouvelle promotion",'<form id="offerForm"><input type="hidden" name="id" value="'+(o?.id||"")+'"><div class="modal-grid"><label class="field full">Titre<input name="title" required value="'+esc(o?.title||"")+'"></label><label class="field full">Description<textarea name="description">'+esc(o?.description||"")+'</textarea></label><label class="field">Type<select name="discount_type"><option value="percentage" '+(o?.discount_type==="percentage"?"selected":"")+'>Pourcentage</option><option value="fixed_amount" '+(o?.discount_type==="fixed_amount"?"selected":"")+'>Montant fixe</option></select></label><label class="field">Valeur<input name="discount_value" type="number" min=".01" step=".01" required value="'+(o?.discount_value||"")+'"></label><label class="field">Code promo<input name="coupon_code" value="'+esc(o?.coupon_code||"")+'"></label><label class="field">Début<input name="starts_at" type="date" value="'+(o?.starts_at?o.starts_at.slice(0,10):"")+'"></label><label class="field">Fin<input name="ends_at" type="date" value="'+(o?.ends_at?o.ends_at.slice(0,10):"")+'"></label><label class="check-row"><input name="is_active" type="checkbox" '+(o?.is_active!==false?"checked":"")+'> Promotion active</label></div></form>',true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="offerForm">Enregistrer</button>');}
+function customerModal(c){
+ const orders=state.orders.filter(o=>o.customer_id===c.id);
+ openModal("Fiche client",'<div class="detail-grid"><div class="detail-box"><small>Nom</small><b>'+esc(c.full_name)+'</b></div><div class="detail-box"><small>Téléphone</small><b>'+esc(c.phone)+'</b></div><div class="detail-box"><small>Ville</small><b>'+esc(c.city||"—")+'</b></div><div class="detail-box"><small>Commandes</small><b>'+orders.length+'</b></div><div class="detail-box"><small>Total des commandes</small><b>'+money(orders.reduce((n,o)=>n+Number(o.total),0))+'</b></div><div class="detail-box"><small>Client depuis</small><b>'+date(c.created_at)+'</b></div></div><h3 style="margin-top:22px">Historique des commandes</h3>'+orderRows(orders),true,'<button class="btn secondary" data-action="close-modal">Fermer</button>');
+}
+function exportCSV(rows,name){const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".csv";a.click();URL.revokeObjectURL(a.href);}
+function bindFilters(){
+ $("#productSearch")?.addEventListener("input",filterProducts);$("#productStatus")?.addEventListener("change",filterProducts);
+ $("#orderSearch")?.addEventListener("input",filterOrders);$("#orderStatus")?.addEventListener("change",filterOrders);
+ $("#customerSearch")?.addEventListener("input",filterCustomers);$("#inventorySearch")?.addEventListener("input",filterInventory);
+ $("#analyticsRange")?.addEventListener("change",e=>{state.range=e.target.value;render();});
+}
+function filterProducts(){const q=($("#productSearch")?.value||"").toLowerCase(),s=$("#productStatus")?.value||"";$$('#productRows tr').forEach(tr=>{const p=state.products.find(x=>x.id===tr.querySelector("[data-id]")?.dataset.id)||null;const text=tr.innerText.toLowerCase();tr.hidden=!(text.includes(q)&&(!s||text.includes(({active:"actif",draft:"brouillon",archived:"archivé"}[s]))));});}
+function filterOrders(){const q=($("#orderSearch")?.value||"").toLowerCase(),s=$("#orderStatus")?.value||"";$$('#orderRows tr').forEach(tr=>{const o=state.orders.find(x=>x.id===tr.dataset.order);tr.hidden=!(o&&(String(o.order_number).includes(q)||o.customer_name.toLowerCase().includes(q)||o.customer_phone.includes(q))&&(!s||o.status===s));});}
+function filterCustomers(){const q=($("#customerSearch")?.value||"").toLowerCase();$$('#customerRows tr').forEach(tr=>tr.hidden=!tr.innerText.toLowerCase().includes(q));}
+function filterInventory(){const q=($("#inventorySearch")?.value||"").toLowerCase();$$('#pageContent tbody tr').forEach(tr=>tr.hidden=!tr.innerText.toLowerCase().includes(q));}
+async function onAction(el){
+ const a=el.dataset.action,id=el.dataset.id;
+ try{
+ if(a==="close-modal")closeModal();
+ else if(a==="refresh"){await loadAll();render();toast("Données actualisées.");}
+ else if(a==="new-product")productModal();
+ else if(a==="edit-product")productModal(state.products.find(p=>p.id===id));
+ else if(a==="delete-product"){if(confirm("Supprimer définitivement ce produit ?")){const r=await db.from("products").delete().eq("id",id);if(r.error)throw r.error;await loadAll();render();toast("Produit supprimé.");}}
+ else if(a==="toggle-product"){const p=state.products.find(x=>x.id===id),next=p.status==="active"?"archived":"active";const r=await db.from("products").update({status:next}).eq("id",id);if(r.error)throw r.error;await loadAll();render();toast("Statut modifié.");}
+ else if(a==="order-detail")orderModal(state.orders.find(o=>o.id===id));
+ else if(a==="print-order"){const o=state.orders.find(x=>x.id===id);const items=await db.from("order_items").select("*").eq("order_id",id);const w=window.open("","_blank");w.document.write('<html><head><title>Commande #'+o.order_number+'</title><style>body{font:14px Arial;padding:35px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}</style></head><body><h1>HIGHEND TECH</h1><h2>Bon de commande #'+o.order_number+'</h2><p>'+esc(o.customer_name)+' · '+esc(o.customer_phone)+'<br>'+esc(o.shipping_address)+' · '+esc(o.shipping_city)+'</p><table><tr><th>Article</th><th>Qté</th><th>Prix</th></tr>'+(items.data||[]).map(i=>'<tr><td>'+esc(i.product_name)+'</td><td>'+i.quantity+'</td><td>'+money(i.line_total)+'</td></tr>').join("")+'</table><h2>Total : '+money(o.total)+'</h2></body></html>');w.document.close();w.print();}
+ else if(a==="stock-adjust")adjustStock(id);
+ else if(a==="new-rate")rateModal();
+ else if(a==="edit-rate")rateModal(state.rates.find(x=>x.id===id));
+ else if(a==="delete-rate"){if(confirm("Supprimer ce tarif ?")){const r=await db.from("shipping_rates").delete().eq("id",id);if(r.error)throw r.error;await loadAll();render();}}
+ else if(a==="new-expense")expenseModal();
+ else if(a==="delete-expense"){if(confirm("Supprimer cette dépense ?")){const r=await db.from("store_expenses").delete().eq("id",id);if(r.error)throw r.error;await loadAll();render();}}
+ else if(a==="new-offer")offerModal();
+ else if(a==="edit-offer")offerModal(state.offers.find(x=>x.id===id));
+ else if(a==="delete-offer"){if(confirm("Supprimer cette promotion ?")){const r=await db.from("offers").delete().eq("id",id);if(r.error)throw r.error;await loadAll();render();}}
+ else if(a==="customer-detail")customerModal(state.customers.find(x=>x.id===id));
+ else if(a==="save-hero"){const product=$("#heroProduct").value;const section=state.sections.find(x=>x.section_key==="hero");const payload={section_key:"hero",title:"Produit à la une",is_enabled:true,selected_product_id:product||null};const r=section?await db.from("storefront_sections").update(payload).eq("id",section.id):await db.from("storefront_sections").insert(payload);if(r.error)throw r.error;await loadAll();render();toast("Produit à la une enregistré.");}
+ else if(a==="section-up"||a==="section-down"){const ix=state.sections.findIndex(x=>x.id===id),to=ix+(a==="section-up"?-1:1);if(to<0||to>=state.sections.length)return;const one=state.sections[ix],two=state.sections[to];await db.from("storefront_sections").update({sort_order:two.sort_order}).eq("id",one.id);await db.from("storefront_sections").update({sort_order:one.sort_order}).eq("id",two.id);await loadAll();render();}
+ else if(a==="export-orders")exportCSV([["Commande","Client","Téléphone","Date","Ville","Total","Statut"],...state.orders.map(o=>[o.order_number,o.customer_name,o.customer_phone,o.created_at,o.shipping_city,o.total,statusLabel(o.status)])],"highend-commandes");
+ else if(a==="export-analytics")exportCSV([["Commande","Date","Client","Total","Statut"],...state.orders.map(o=>[o.order_number,o.created_at,o.customer_name,o.total,statusLabel(o.status)])],"highend-analyses");
+ }catch(e){fail(e);}
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-action],[data-page]");if(!el)return;if(el.dataset.page){navigate(el.dataset.page);return;}if(el.dataset.action==="close-modal"&&e.target.closest(".modal")&&!e.target.closest("button"))return;onAction(el);});
+document.addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.target;
+ try{
+ if(f.id==="loginForm"){const {data,error}=await db.auth.signInWithPassword({email:$("#loginEmail").value,password:$("#loginPassword").value});if(error)throw error;await enter(data.user);}
+ if(f.id==="productForm")await saveProduct(f);
+ if(f.id==="stockForm")await saveStock(f);
+ if(f.id==="rateForm"){const d=Object.fromEntries(new FormData(f));const r=d.id?await db.from("shipping_rates").update({city:d.city,fee:Number(d.fee)}).eq("id",d.id):await db.from("shipping_rates").insert({city:d.city,fee:Number(d.fee)});if(r.error)throw r.error;closeModal();await loadAll();render();toast("Tarif enregistré.");}
+ if(f.id==="expenseForm"){const d=Object.fromEntries(new FormData(f));d.amount=Number(d.amount);d.created_by=state.user.id;const r=await db.from("store_expenses").insert(d);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Dépense enregistrée.");}
+ if(f.id==="offerForm"){const d=Object.fromEntries(new FormData(f));const id=d.id;delete d.id;d.discount_value=Number(d.discount_value);d.is_active=f.elements.is_active.checked;d.starts_at=d.starts_at||null;d.ends_at=d.ends_at||null;const r=id?await db.from("offers").update(d).eq("id",id):await db.from("offers").insert(d);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Promotion enregistrée.");}
+ if(f.id==="settingsForm"||f.id==="shippingForm"){const d=Object.fromEntries(new FormData(f));if(f.id==="shippingForm"){d.default_shipping_fee=Number(d.default_shipping_fee);d.free_shipping_threshold=d.free_shipping_threshold===""?null:Number(d.free_shipping_threshold);}const r=await db.from("store_settings").update(d).eq("id",1);if(r.error)throw r.error;await loadAll();render();toast("Paramètres enregistrés.");}
+ }catch(err){fail(err);}
+});
+document.addEventListener("change",async e=>{
+ const el=e.target;
+ try{
+ if(el.classList.contains("order-status-select")){const r=await db.from("orders").update({status:el.value}).eq("id",el.dataset.id);if(r.error)throw r.error;const o=state.orders.find(x=>x.id===el.dataset.id);if(o)o.status=el.value;$("#pendingBadge").textContent=state.orders.filter(x=>["pending","confirmed","processing"].includes(x.status)).length;toast("Statut de commande mis à jour.");}
+ if(el.classList.contains("section-toggle")){const r=await db.from("storefront_sections").update({is_enabled:el.checked}).eq("id",el.dataset.id);if(r.error)throw r.error;toast("Section mise à jour.");}
+ if(el.classList.contains("rate-toggle")){const r=await db.from("shipping_rates").update({is_active:el.checked}).eq("id",el.dataset.id);if(r.error)throw r.error;toast("Tarif mis à jour.");}
+ }catch(err){fail(err);}
+});
+$("#mainNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)navigate(b.dataset.page);});
+$("#sidebarToggle").addEventListener("click",()=>{if(innerWidth<=720)document.body.classList.toggle("mobile-nav");else document.body.classList.toggle("collapsed");});
+$("#themeToggle").addEventListener("click",()=>{state.theme=state.theme==="dark"?"light":"dark";document.body.classList.toggle("dark",state.theme==="dark");localStorage.setItem("ht-admin-theme",state.theme);});
+$("#refreshBtn").addEventListener("click",async()=>{try{await loadAll();render();toast("Données actualisées.");}catch(e){fail(e);}});
+$("#logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();state.user=null;$("#app").hidden=true;$("#loginScreen").hidden=false;});
+db?.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){ $("#app").hidden=true;$("#loginScreen").hidden=false;}});
+window.addEventListener("resize",()=>{if(innerWidth>720)document.body.classList.remove("mobile-nav");});
+authStart().catch(fail);
+})();
