@@ -93,7 +93,7 @@ $function$;
 -- Atomic stock adjustments restricted to authenticated store administrators.
 create or replace function public.admin_adjust_inventory(
  p_product_id uuid,p_quantity_change integer,p_movement_type public.inventory_movement_type,p_reason text default null
-) returns integer language plpgsql security definer set search_path = '' as $function$
+) returns integer language plpgsql security invoker set search_path = '' as $function$
 declare v_new_quantity integer;
 begin
  if not private.is_store_admin() then raise exception 'Administrator access required'; end if;
