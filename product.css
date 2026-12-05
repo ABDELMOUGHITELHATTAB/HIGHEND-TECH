@@ -119,7 +119,7 @@
 .galleryIndex,.gallerySeal{z-index:4}
 .relatedCard{position:relative;display:block;padding:12px 12px 14px!important}
 .relatedMedia{height:190px;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:radial-gradient(circle,#f3efe5,#f5f7fc 72%)}
-.relatedMedia:after{content:"";position:absolute;inset:0;background:url('../assets/ht-tech-gold-blue-frame.png') center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.relatedMedia:after{content:"";position:absolute;inset:0;background:url('ht-tech-gold-blue-frame.png') center/100% 100% no-repeat;pointer-events:none;z-index:2}
 .relatedMedia img{width:54%!important;height:62%!important;object-fit:contain!important;position:relative;z-index:1;border-radius:0!important;background:transparent!important;mix-blend-mode:multiply!important}
 @media(max-width:900px){.relatedMedia{height:170px}}
 @media(max-width:560px){.relatedMedia{height:140px}.relatedCard{padding:8px!important}}
