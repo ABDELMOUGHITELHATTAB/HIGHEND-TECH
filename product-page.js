@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const WHATSAPP_NUMBER = "212600000000"; // À remplacer par le numéro WhatsApp Business réel avant publication.
   const params = new URLSearchParams(window.location.search);
   const defaults = {
@@ -7,13 +7,23 @@
     category: "audio",
     description: "Un son immersif, une réduction de bruit remarquable et un confort pensé pour vous accompagner partout."
   };
-  const product = {
+  let product = {
     name: (params.get("name") || defaults.name).slice(0, 100),
     price: Number(params.get("price") || defaults.price),
     image: params.get("image") || defaults.image,
     category: params.get("category") || defaults.category,
     description: (params.get("description") || defaults.description).slice(0, 500)
   };
+  const productId = params.get("product_id");
+  if (productId && window.HT_SUPABASE) {
+    const {data:dbProduct,error:dbError}=await window.HT_SUPABASE.from("products").select("id,name,price,short_description,description,status,categories(name,slug),product_images(image_url,sort_order,is_primary)").eq("id",productId).eq("status","active").maybeSingle();
+    if (dbError) console.error("[HIGHEND TECH] Product lookup:",dbError.message);
+    if (dbProduct) {
+      const images=(dbProduct.product_images||[]).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order);
+      const catSlug=dbProduct.categories?.slug||"gadgets";
+      product={id:dbProduct.id,name:dbProduct.name,price:Number(dbProduct.price),image:images[0]?.image_url||defaults.image,images:images.map(x=>x.image_url),category:catSlug,description:dbProduct.short_description||dbProduct.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH."};
+    } else { document.querySelector(".orderSection")?.insertAdjacentHTML("afterbegin",'<p class="formNotice">Ce produit n’est plus disponible. Retournez au catalogue pour choisir un autre article.</p>'); }
+  }
   if (!Number.isFinite(product.price) || product.price < 0) product.price = Number(defaults.price);
   const money = value => `${Number(value || 0).toLocaleString("fr-FR")} DH`;
   const safeText = value => String(value ?? "");
@@ -83,7 +93,7 @@
     const errorEl = wrap.querySelector(".fieldError"); if (errorEl) errorEl.textContent = message || "";
   }
   form.querySelectorAll("input,textarea").forEach(field => field.addEventListener("input", () => error(field, "")));
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault(); notice.textContent = "";
     const data = new FormData(form);
     const fullName = String(data.get("fullName") || "").trim();
@@ -105,6 +115,23 @@
     });
     if (!valid) { notice.textContent = "Vérifiez les informations signalées avant de continuer."; form.querySelector(".field.invalid input, .field.invalid textarea")?.focus(); return; }
     const phone = digits.startsWith("0") ? `+212 ${digits.slice(1)}` : digits.startsWith("212") ? `+${digits}` : `+212 ${digits}`;
+    if (product.id && window.HT_SUPABASE) {
+      const submitButton=form.querySelector('button[type="submit"]');
+      if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent="Envoi en cours…";}
+      try {
+        const {data:order,error:orderError}=await window.HT_SUPABASE.rpc("submit_cod_order",{
+          p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,
+          p_items:[{product_id:product.id,quantity:quantity}],p_customer_email:null,p_customer_note:String(data.get("note")||"").trim()||null
+        });
+        if(orderError) throw orderError;
+        notice.textContent="Votre commande #"+order.order_number+" a bien été enregistrée. Total : "+money(order.total)+", livraison : "+money(order.shipping_fee)+". Notre équipe vous contactera pour confirmer.";
+        notice.style.color="#15966d";form.reset();updateQuantity(1);
+      } catch(err) {
+        notice.textContent=err.message||"Impossible d’enregistrer la commande. Réessayez ou contactez-nous sur WhatsApp.";
+        notice.style.color="#d6535b";
+      } finally {if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||"Envoyer ma commande";}}
+      return;
+    }
     const total = product.price * quantity;
     const note = String(data.get("note") || "").trim();
     const message = [
