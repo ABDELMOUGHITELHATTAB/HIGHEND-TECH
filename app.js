@@ -8,6 +8,7 @@ const featuredProductData = {
   category: "audio"
 };
 const productUrl = product => {
+  if (product.id) return `product.html?id=${encodeURIComponent(product.id)}`;
   const params = new URLSearchParams({
     name: product.name || "Accessoire tech",
     price: String(product.price || 0),
@@ -28,7 +29,7 @@ function renderFeaturedProduct(product) {
 }
 renderFeaturedProduct(featuredProductData);
 
-const cards = [...document.querySelectorAll(".product")];
+let cards = [...document.querySelectorAll(".product")];
 const filterLinks = [...document.querySelectorAll("[data-filter]")];
 let filter = "all";
 const input = document.getElementById("searchInput");
@@ -53,6 +54,7 @@ function getCardProduct(card) {
   const priceText = card.querySelector(".prodInfo>b")?.textContent || "0";
   const price = Number(priceText.replace(/[^0-9.,]/g, "").replace(",", "."));
   return {
+    id: card.dataset.productId || "",
     name: card.querySelector(".prodInfo h3")?.textContent.trim() || "Accessoire tech",
     price: Number.isFinite(price) ? price : 0,
     image: card.querySelector(".photo img")?.src || "",
@@ -285,4 +287,115 @@ document.querySelectorAll(".photo img, .offerImage img, .packCard img, .campaign
     });
   }, {threshold: 0.12, rootMargin: '0px 0px -7% 0px'});
   all.forEach(node => observer.observe(node));
+})();
+
+
+// Live catalogue: replace the visual demo cards with active products from Supabase.
+(async () => {
+  const client = window.HT_SUPABASE;
+  if (!client || !window.HT_SUPABASE_READY) return;
+  const connection = await window.HT_SUPABASE_READY;
+  if (!connection.ok) return;
+
+  const { data: products, error } = await client
+    .from("products")
+    .select("id,name,slug,short_description,description,price,compare_at_price,stock_quantity,is_featured,is_best_seller,is_new_arrival,categories(name,slug),product_images(image_url,is_primary,sort_order)")
+    .eq("status", "active")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("[HIGHEND TECH] Could not load live products:", error.message);
+    return;
+  }
+
+  const imageFor = product => {
+    const images = [...(product.product_images || [])].sort((a,b) =>
+      Number(b.is_primary) - Number(a.is_primary) || Number(a.sort_order) - Number(b.sort_order)
+    );
+    return images[0]?.image_url || "";
+  };
+  const categoryFor = product => product.categories?.slug || "gadgets";
+  const categoryLabel = product => product.categories?.name || "ACCESSOIRES";
+  const makeCard = product => {
+    const article = document.createElement("article");
+    article.className = "product productClickable";
+    article.dataset.cat = categoryFor(product);
+    article.dataset.productId = product.id;
+    article.dataset.name = product.name.toLowerCase();
+    article.tabIndex = 0;
+    article.setAttribute("role", "link");
+    article.setAttribute("aria-label", `Voir le détail de ${product.name}`);
+
+    const photo = document.createElement("div");
+    photo.className = "photo";
+    const label = document.createElement("label");
+    label.textContent = product.is_best_seller ? "BEST SELLER" : product.is_new_arrival ? "NOUVEAU" : "HIGHEND TECH";
+    const quick = document.createElement("span");
+    quick.className = "add";
+    quick.setAttribute("aria-hidden", "true");
+    quick.textContent = "↗";
+    const img = document.createElement("img");
+    img.src = imageFor(product);
+    img.alt = product.name;
+    img.loading = "lazy";
+    photo.append(label, quick, img);
+
+    const info = document.createElement("div");
+    info.className = "prodInfo";
+    const titleWrap = document.createElement("div");
+    const small = document.createElement("small");
+    small.textContent = categoryLabel(product).toUpperCase();
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+    titleWrap.append(small, title);
+    const price = document.createElement("b");
+    price.textContent = `${Number(product.price).toLocaleString("fr-FR")} DH`;
+    info.append(titleWrap, price);
+
+    const desc = document.createElement("p");
+    desc.textContent = product.short_description || product.description || "";
+    article.append(photo, info, desc);
+    const go = () => { window.location.href = productUrl({ id: product.id }); };
+    article.addEventListener("click", go);
+    article.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); go(); }
+    });
+    return article;
+  };
+
+  const bestGrid = document.querySelector("#catalogue .productsGrid");
+  const newGrid = document.querySelector("#newArrivals .productsGrid");
+  const best = products.filter(p => p.is_best_seller);
+  const arrivals = products.filter(p => p.is_new_arrival);
+  const showEmpty = (grid, message) => {
+    if (!grid) return;
+    const note = document.createElement("p");
+    note.className = "demoNote";
+    note.textContent = message;
+    grid.replaceChildren(note);
+  };
+  if (bestGrid) {
+    if (best.length) bestGrid.replaceChildren(...best.map(makeCard));
+    else showEmpty(bestGrid, "Nos produits sélectionnés seront bientôt disponibles.");
+  }
+  if (newGrid) {
+    if (arrivals.length) newGrid.replaceChildren(...arrivals.map(makeCard));
+    else showEmpty(newGrid, "Les nouveautés seront affichées ici dès leur publication.");
+  }
+
+  const featured = products.find(p => p.is_featured);
+  if (featured) {
+    renderFeaturedProduct({
+      id: featured.id,
+      name: featured.name,
+      description: featured.short_description || featured.description || "",
+      price: Number(featured.price),
+      badge: "SÉLECTION HIGHEND",
+      image: imageFor(featured),
+      category: categoryFor(featured)
+    });
+  }
+
+  cards = [...document.querySelectorAll(".productsGrid .product")];
+  apply();
 })();
