@@ -374,7 +374,7 @@ body:before{opacity:.035;mix-blend-mode:multiply}
 /* HIGHEND TECH — Signature Gold/Blue product frame */
 .photo{background:radial-gradient(circle at 50% 45%,#f2eddf 0%,#f7f8fc 62%,#eef1f8 100%)!important}
 .photo:after{z-index:0!important;background:radial-gradient(ellipse at 50% 78%,rgba(40,57,129,.10),transparent 58%)!important}
-.photo:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:url('../assets/ht-tech-gold-blue-frame.png') center/100% 100% no-repeat}
+.photo:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:url('ht-tech-gold-blue-frame.png') center/100% 100% no-repeat}
 .photo img{position:relative;z-index:1;width:57%;height:63%;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 16px 16px rgba(22,29,73,.20));transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .7s}
 .product:hover .photo img{transform:scale(1.08) translateY(-3px);filter:drop-shadow(0 22px 20px rgba(22,29,73,.25))}
 .photo label,.photo .add{z-index:3}
