@@ -183,3 +183,7 @@
  .relatedGrid>a img,.relatedMedia{height:clamp(125px,38vw,165px)}.relatedGrid>a h3{font-size:14px;overflow-wrap:anywhere}
 }
 @media(max-width:380px){.productGallery{height:290px}.productSummary h1{font-size:38px}.productTrust p{font-size:11px}.relatedGrid{gap:7px}}
+
+/* Clean vector-style confirmation mark (no emoji glyphs) */
+.ht-check{display:inline-block;width:1em;height:1em;position:relative;vertical-align:-.12em;flex:none}
+.ht-check:after{content:"";position:absolute;width:.62em;height:.34em;left:.17em;top:.22em;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);border-radius:1px}
