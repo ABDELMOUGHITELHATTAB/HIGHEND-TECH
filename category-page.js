@@ -55,9 +55,10 @@ async function init(){
   $("#listingDescription").textContent="Une sélection HIGHEND TECH dans cet univers.";
   renderProducts();
  }
- $("#categorySearch").addEventListener("input",()=>{const q=$("#categorySearch").value.trim().toLowerCase();document.querySelectorAll(".categoryProductCard").forEach(el=>el.hidden=!el.innerText.toLowerCase().includes(q));});
+ const runCategorySearch=()=>{const q=$("#categorySearch").value.trim().toLowerCase();const selector=viewAll?".categoryTile":".categoryProductCard";document.querySelectorAll(selector).forEach(el=>el.hidden=Boolean(q)&&!el.innerText.toLowerCase().includes(q));};
+ $("#categorySearch").addEventListener("input",runCategorySearch);
+ $("#searchGo").addEventListener("click",runCategorySearch);
  $("#categorySort").addEventListener("change",renderProducts);
- $("#searchGo").addEventListener("click",()=>{const q=$("#categorySearch").value.trim();if(q)location.href="index.html#catalogue?search="+encodeURIComponent(q);});
  }catch(err){console.error("[HIGHEND TECH] Category page:",err);$("#categoryDirectory").innerHTML='<p class="categoryLoading">Impossible de charger les catégories. Réessayez dans quelques instants.</p>';}
 }
 init();
