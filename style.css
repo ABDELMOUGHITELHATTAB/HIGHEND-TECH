@@ -812,3 +812,13 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
 .ht-arrow{width:1em;height:1em;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 .ht-arrow:before,.ht-arrow:after{display:none}
 .ht-arrow:empty:after{content:"";display:block;width:.55em;height:.55em;border-top:1.7px solid currentColor;border-right:1.7px solid currentColor;transform:rotate(45deg)}
+
+
+/* HIGHEND TECH — Category discovery and listing */
+.categoryBar .categoryAllLink{color:#98752b}
+.categoryAllLink span{margin-left:7px}
+.miniCatGrid>a{cursor:pointer}
+.miniCatGrid .miniCatAll{background:linear-gradient(135deg,#17245c,#283981);color:#fff;border-color:transparent}
+.miniCatGrid .miniCatAll b,.miniCatGrid .miniCatAll small{color:#fff}
+.miniCatGrid .miniCatAll .miniIcon{color:#e0b95e}
+.productBreadcrumb a#crumbCategory{color:#98752b}
