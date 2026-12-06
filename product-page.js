@@ -45,7 +45,7 @@
   const image = document.getElementById("productImage"); image.src = product.image; image.alt = product.name;
   const highlights = document.getElementById("productHighlights");
   (categoryDetails[product.category] || categoryDetails.gadgets).forEach(item => {
-    const line = document.createElement("span"); line.innerHTML = `<b>✓</b><span>${item}</span>`; highlights.appendChild(line);
+    const line = document.createElement("span"); line.innerHTML = `<b class="ht-check" aria-hidden="true"></b><span>${item}</span>`; highlights.appendChild(line);
   });
 
   let quantity = 1;
