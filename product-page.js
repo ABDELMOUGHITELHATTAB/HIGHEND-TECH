@@ -21,7 +21,7 @@
     if (dbProduct) {
       const images=(dbProduct.product_images||[]).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order);
       const catSlug=dbProduct.categories?.slug||"gadgets";
-      product={id:dbProduct.id,name:dbProduct.name,price:Number(dbProduct.price),image:images[0]?.image_url||defaults.image,images:images.map(x=>x.image_url),category:catSlug,description:dbProduct.short_description||dbProduct.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH."};
+      product={id:dbProduct.id,name:dbProduct.name,price:Number(dbProduct.price),image:images[0]?.image_url||defaults.image,images:images.map(x=>x.image_url),category:catSlug,categoryName:dbProduct.categories?.name||"",description:dbProduct.short_description||dbProduct.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH."};
     } else { document.querySelector(".orderSection")?.insertAdjacentHTML("afterbegin",'<p class="formNotice">Ce produit n’est plus disponible. Retournez au catalogue pour choisir un autre article.</p>'); }
   }
   if (!Number.isFinite(product.price) || product.price < 0) product.price = Number(defaults.price);
@@ -37,10 +37,11 @@
   const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
   setText("productName", product.name); setText("crumbName", product.name);
   const crumbCategory=document.getElementById("crumbCategory");
-  if(crumbCategory){crumbCategory.textContent=categoryNames[product.category]||"Catégorie";crumbCategory.href="category.html?slug="+encodeURIComponent(product.category||"");}
+  if(crumbCategory){crumbCategory.textContent=product.categoryName||categoryNames[product.category]||"Catégorie";crumbCategory.href="category.html?slug="+encodeURIComponent(product.category||"");}
+  const relatedCategoryLink=document.getElementById("relatedCategoryLink");if(relatedCategoryLink)relatedCategoryLink.href="category.html?slug="+encodeURIComponent(product.category||"");
   setText("productShort", product.description); setText("productPrice", money(product.price));
   setText("formProductName", product.name); setText("formProductPrice", money(product.price));
-  setText("productCategory", categoryNames[product.category] || "ACCESSOIRE · SÉLECTION HIGHEND");
+  setText("productCategory", product.categoryName || categoryNames[product.category] || "ACCESSOIRE · SÉLECTION HIGHEND");
   setText("descriptionTitle", `Découvrez ${product.name}`);
   setText("productDescription", `${product.description} Chez HIGHEND TECH, nous privilégions les accessoires qui associent utilité, simplicité et design. Pour toute question sur la compatibilité ou les caractéristiques précises, contactez notre équipe avant de confirmer votre commande.`);
   document.title = `${product.name} — HIGHEND TECH`;
