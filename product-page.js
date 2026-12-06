@@ -83,7 +83,7 @@
     const small = document.createElement("small"); small.textContent = categoryNames[item.category] || "SÉLECTION HIGHEND";
     const h = document.createElement("h3"); h.textContent = item.name;
     const strong = document.createElement("strong"); strong.textContent = money(item.price);
-    const arrow = document.createElement("span"); arrow.textContent = "<span class="ht-arrow" aria-hidden="true"></span>"; strong.appendChild(arrow);
+    const arrow = document.createElement("span"); arrow.innerHTML = '<span class="ht-arrow" aria-hidden="true"></span>'; strong.appendChild(arrow);
     a.append(media,small,h,strong); grid.appendChild(a);
   });
 
