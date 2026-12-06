@@ -36,6 +36,8 @@
   };
   const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
   setText("productName", product.name); setText("crumbName", product.name);
+  const crumbCategory=document.getElementById("crumbCategory");
+  if(crumbCategory){crumbCategory.textContent=categoryNames[product.category]||"Catégorie";crumbCategory.href="category.html?slug="+encodeURIComponent(product.category||"");}
   setText("productShort", product.description); setText("productPrice", money(product.price));
   setText("formProductName", product.name); setText("formProductPrice", money(product.price));
   setText("productCategory", categoryNames[product.category] || "ACCESSOIRE · SÉLECTION HIGHEND");
