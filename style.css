@@ -773,3 +773,23 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
  .categoryBar{background:linear-gradient(180deg,rgba(255,255,255,.83),rgba(245,247,253,.62))!important}
  .categoryBar a{font-size:9px}
 }
+
+
+/* HIGHEND TECH — balanced Aqua Splash refinement */
+:root{--aqua:#28bfc2;--aqua-bright:#83eee8;--aqua-soft:rgba(40,191,194,.16);--aqua-glow:rgba(40,191,194,.28)}
+.ht-arrow{display:inline-block;width:.72em;height:.72em;position:relative;vertical-align:-.02em;margin-left:.18em;color:currentColor;flex:none}
+.ht-arrow:before{content:"";position:absolute;width:72%;height:1.6px;background:currentColor;right:0;top:1px;transform:rotate(-45deg);transform-origin:right center;border-radius:2px}
+.ht-arrow:after{content:"";position:absolute;width:34%;height:34%;right:0;top:0;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor}
+/* Aqua is a visible interaction colour, not a competing base colour. */
+.featuredProduct:after{border-color:rgba(40,191,194,.24);box-shadow:0 0 0 55px rgba(40,191,194,.055),0 0 0 110px rgba(40,191,194,.035),0 0 145px rgba(40,191,194,.16)}
+.featuredProduct:before{background:linear-gradient(110deg,transparent 42%,rgba(40,191,194,.09) 68%,transparent 88%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(40,191,194,.045) 120px),repeating-linear-gradient(0deg,transparent 0 119px,rgba(40,191,194,.035) 120px)}
+.featuredButton{border:1px solid rgba(131,238,232,.52);background:linear-gradient(115deg,#28bfc2,#83eee8);color:#09202b;box-shadow:0 8px 28px rgba(40,191,194,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.featuredButton:hover{background:linear-gradient(115deg,#36d0d0,#a0f5ef);box-shadow:0 14px 42px rgba(40,191,194,.38)}
+.product:hover .photo{box-shadow:0 12px 36px rgba(40,191,194,.15)}
+.product:hover .photo label,.product:hover .photo .add{box-shadow:0 0 0 4px rgba(40,191,194,.13),0 7px 22px rgba(40,191,194,.22)}
+.miniCatGrid a:hover{border-color:rgba(40,191,194,.58);box-shadow:0 12px 34px rgba(40,191,194,.13)}
+.miniIcon{color:var(--aqua-bright)}
+.campaignVisual{border-color:rgba(40,191,194,.35)}
+.campaignBtn:hover,.aiCopy>a:hover,.footerWhatsApp:hover{box-shadow:0 8px 28px rgba(40,191,194,.22)}
+.siteFooter .footerColumn a:hover{color:var(--aqua-bright)}
+@media(max-width:760px){html,body{max-width:100%;overflow-x:clip}.featuredProduct,.campaignSlide,.shippingSlide,.aiSection,.siteFooter{max-width:100%;min-width:0}.featuredCopy h1,.campaignCopy h2,.shippingCopy h2,.aiCopy h2{overflow-wrap:anywhere;word-break:normal}}
