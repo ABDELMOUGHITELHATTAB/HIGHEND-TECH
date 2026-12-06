@@ -187,3 +187,18 @@
 /* Clean vector-style confirmation mark (no emoji glyphs) */
 .ht-check{display:inline-block;width:1em;height:1em;position:relative;vertical-align:-.12em;flex:none}
 .ht-check:after{content:"";position:absolute;width:.62em;height:.34em;left:.17em;top:.22em;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);border-radius:1px}
+
+/* Unified HIGHEND TECH icon language — crisp inline SVG, consistent optical sizing */
+.ht-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;flex:0 0 auto}
+.ht-icon-svg{display:block;width:1em;height:1em;overflow:visible}
+.miniIcon .ht-icon-svg{width:27px;height:27px;stroke-width:1.55}
+.nav-link .ht-icon,.nav-link i .ht-icon{width:21px;height:21px}
+.nav-link .ht-icon-svg{width:20px;height:20px;stroke-width:1.65}
+.stat-icon .ht-icon-svg{width:23px;height:23px;stroke-width:1.6}
+.icon-btn .ht-icon-svg,.mini-btn .ht-icon-svg{width:18px;height:18px}
+.placeOrder .ht-icon-svg{width:18px;height:18px}
+.paymentIcon .ht-icon-svg{width:22px;height:22px}
+.country-code{display:inline-flex;align-items:center;justify-content:center;width:22px;height:18px;border-radius:4px;background:#b82032;color:#fff;font-size:9px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
+.ht-arrow{width:1em;height:1em;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.ht-arrow:before,.ht-arrow:after{display:none}
+.ht-arrow:empty:after{content:"";display:block;width:.55em;height:.55em;border-top:1.7px solid currentColor;border-right:1.7px solid currentColor;transform:rotate(45deg)}
