@@ -37,8 +37,8 @@
   const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
   setText("productName", product.name); setText("crumbName", product.name);
   const crumbCategory=document.getElementById("crumbCategory");
-  if(crumbCategory){crumbCategory.textContent=product.categoryName||categoryNames[product.category]||"Catégorie";crumbCategory.href="category.html?slug="+encodeURIComponent(product.category||"");}
-  const relatedCategoryLink=document.getElementById("relatedCategoryLink");if(relatedCategoryLink)relatedCategoryLink.href="category.html?slug="+encodeURIComponent(product.category||"");
+  if(crumbCategory){crumbCategory.textContent=product.categoryName||categoryNames[product.category]||"Catégorie";crumbCategory.href=product.id?"category.html?slug="+encodeURIComponent(product.category||""):"category.html?view=all";}
+  const relatedCategoryLink=document.getElementById("relatedCategoryLink");if(relatedCategoryLink)relatedCategoryLink.href=product.id?"category.html?slug="+encodeURIComponent(product.category||""):"category.html?view=all";
   setText("productShort", product.description); setText("productPrice", money(product.price));
   setText("formProductName", product.name); setText("formProductPrice", money(product.price));
   setText("productCategory", product.categoryName || categoryNames[product.category] || "ACCESSOIRE · SÉLECTION HIGHEND");
