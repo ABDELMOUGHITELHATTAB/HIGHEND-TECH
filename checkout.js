@@ -13,7 +13,7 @@
     document.getElementById("checkoutSubtotal").textContent = money(total);
     document.getElementById("checkoutTotal").textContent = money(total);
     if (!cart.length) {
-      itemsEl.innerHTML = '<div class="checkoutEmpty"><span>✳</span><b>Votre panier est vide</b><p>Ajoutez des articles avant de passer commande.</p><a href="index.html#catalogue">Découvrir les produits ↗</a></div>';
+      itemsEl.innerHTML = '<div class="checkoutEmpty"><span class="checkout-empty-mark" aria-hidden="true"></span><b>Votre panier est vide</b><p>Ajoutez des articles avant de passer commande.</p><a href="index.html#catalogue">Découvrir les produits</a></div>';
       document.querySelector("#checkoutForm button[type=submit]").disabled = true;
       return;
     }
