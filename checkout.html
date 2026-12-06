@@ -20,7 +20,7 @@
       <form id="checkoutForm" novalidate>
         <div class="formGrid">
           <label class="field full">Nom complet <span>*</span><input name="fullName" autocomplete="name" placeholder="Ex. : Sara El Amrani" required minlength="3" maxlength="80"><small class="fieldError"></small></label>
-          <label class="field">Téléphone <span>*</span><div class="phoneInput"><span>🇲🇦 +212</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" required maxlength="16"></div><small class="fieldError"></small></label>
+          <label class="field">Téléphone <span>*</span><div class="phoneInput"><span><span class="country-code">MA</span> +212</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" required maxlength="16"></div><small class="fieldError"></small></label>
           <label class="field">Ville <span>*</span><input name="city" autocomplete="address-level2" placeholder="Ex. : Rabat" required maxlength="60"><small class="fieldError"></small></label>
           <label class="field full">Adresse de livraison <span>*</span><textarea name="address" autocomplete="street-address" placeholder="Quartier, rue, numéro, résidence, étage…" required minlength="8" maxlength="240" rows="3"></textarea><small class="fieldError"></small></label>
           <label class="field full">Note complémentaire <em>(facultatif)</em><textarea name="note" placeholder="Repère, disponibilité, précision utile…" maxlength="300" rows="2"></textarea></label>
@@ -44,4 +44,5 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="supabase-client.js"></script>
 <script src="checkout.js"></script>
+<script src="ht-icons.js"></script>
 </body></html>
