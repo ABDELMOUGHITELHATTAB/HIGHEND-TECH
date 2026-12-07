@@ -124,6 +124,8 @@ async function saveCategory(form){
  const categorySlug=slug(String(f.get("slug")||"").trim()||name);
  if(!name||!categorySlug)throw new Error("Le titre et le slug sont obligatoires.");
  const nav=!!f.get("is_nav_visible"),featured=!!f.get("is_featured"),active=!!f.get("is_active");
+ const linkedProducts=state.products.filter(p=>p.category_id===id).length;
+ if(!active&&linkedProducts)throw new Error("Cette catégorie contient "+linkedProducts+" produit(s). Réaffectez ou archivez ces produits avant de désactiver la catégorie.");
  const navCount=state.categories.filter(x=>x.is_active&&x.is_nav_visible&&x.id!==id).length;
  const featuredCount=state.categories.filter(x=>x.is_active&&x.is_featured&&x.id!==id).length;
  if(active&&nav&&navCount>=7)throw new Error("La barre du haut accepte 7 catégories au maximum.");
