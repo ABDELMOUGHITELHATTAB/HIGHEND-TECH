@@ -140,7 +140,7 @@ async function saveCategory(form){
   if(up.error)throw up.error;
   imageUrl=db.storage.from("category-images").getPublicUrl(uploadedPath).data.publicUrl;
  }
- const payload={id,name,slug:categorySlug,description:String(f.get("description")||"").trim()||null,image_url:imageUrl,icon_name:String(f.get("icon_name")||"category").trim()||"category",sort_order:Number(f.get("sort_order")||0),nav_sort_order:Number(f.get("nav_sort_order")||0),featured_sort_order:Number(f.get("featured_sort_order")||0),is_nav_visible:nav,is_featured:featured,is_active:active,updated_at:new Date().toISOString()};
+ const payload={id,name,slug:categorySlug,description:String(f.get("description")||"").trim()||null,image_url:imageUrl,icon_name:String(f.get("icon_name")||"category").trim()||"category",sort_order:Number(f.get("sort_order")||0),nav_sort_order:Number(f.get("nav_sort_order")||0),featured_sort_order:Number(f.get("featured_sort_order")||0),is_nav_visible:active&&nav,is_featured:active&&featured,is_active:active,updated_at:new Date().toISOString()};
  const result=await db.from("categories").upsert(payload).select("*").single();
  if(result.error){if(uploadedPath)await db.storage.from("category-images").remove([uploadedPath]);throw result.error;}
  closeModal();await loadAll();render();toast("Catégorie enregistrée.");
