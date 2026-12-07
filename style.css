@@ -833,3 +833,12 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
 .footerCategoryLinks a{font-size:11px;color:var(--muted);transition:color .2s}
 .footerCategoryLinks a:hover{color:#98752b}
 @media(max-width:760px){.categoryDiscoverLink{font-size:9px;white-space:normal;max-width:46%;line-height:1.6}.miniCatGrid .miniIcon.material-symbols-rounded{font-size:24px}}
+
+#featuredCategoryGrid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:calc(25% - 9px)}
+#featuredCategoryGrid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#featuredCategoryGrid[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#featuredCategoryGrid[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){
+ #featuredCategoryGrid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:100%}
+ #featuredCategoryGrid[data-count="2"],#featuredCategoryGrid[data-count="3"],#featuredCategoryGrid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
