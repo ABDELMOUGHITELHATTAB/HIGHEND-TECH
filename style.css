@@ -822,3 +822,14 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
 .miniCatGrid .miniCatAll b,.miniCatGrid .miniCatAll small{color:#fff}
 .miniCatGrid .miniCatAll .miniIcon{color:#e0b95e}
 .productBreadcrumb a#crumbCategory{color:#98752b}
+
+
+/* HIGHEND TECH — managed category navigation and featured category tiles */
+.categoryBar .categoryAllLink{color:#98752b}
+.categoryDiscoverLink{display:inline-flex;align-items:center;gap:12px;color:#98752b;font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.categoryDiscoverLink .ht-arrow{width:16px;height:16px}
+.miniCatGrid .miniIcon.material-symbols-rounded{font-size:28px;font-weight:400;font-style:normal}
+.footerCategoryLinks{display:grid;gap:8px;margin:7px 0 12px}
+.footerCategoryLinks a{font-size:11px;color:var(--muted);transition:color .2s}
+.footerCategoryLinks a:hover{color:#98752b}
+@media(max-width:760px){.categoryDiscoverLink{font-size:9px;white-space:normal;max-width:46%;line-height:1.6}.miniCatGrid .miniIcon.material-symbols-rounded{font-size:24px}}
