@@ -47,12 +47,12 @@ async function init(){
   document.title=activeCategory.name+" — HIGHEND TECH";
   $("#categoryTitle").textContent=activeCategory.name+".";
   $("#categoryCrumb").textContent=activeCategory.name;
-  $("#categoryDescription").textContent="Découvrez les produits disponibles dans la catégorie "+activeCategory.name+".";
+  $("#categoryDescription").textContent=activeCategory.description||"Découvrez les produits disponibles dans la catégorie "+activeCategory.name+".";
   $("#categoryCount").textContent=products.filter(p=>p.categories?.slug===activeCategory.slug).length+" produits disponibles";
   $("#categoryDirectory").hidden=true;
   $("#categoryProductsSection").hidden=false;
   $("#listingTitle").textContent=activeCategory.name+".";
-  $("#listingDescription").textContent="Une sélection HIGHEND TECH dans cet univers.";
+  $("#listingDescription").textContent=activeCategory.description||"Une sélection HIGHEND TECH dans cet univers.";
   renderProducts();
  }
  const runCategorySearch=()=>{const q=$("#categorySearch").value.trim().toLowerCase();const selector=viewAll?".categoryTile":".categoryProductCard";document.querySelectorAll(selector).forEach(el=>el.hidden=Boolean(q)&&!el.innerText.toLowerCase().includes(q));};
