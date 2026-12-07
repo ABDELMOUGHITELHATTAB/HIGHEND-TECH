@@ -13,7 +13,7 @@ let activeCategory=null;
 function productUrl(p){const image=p.product_images?.slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return "product.html?"+new URLSearchParams({product_id:p.id,name:p.name,price:String(p.price),image,category:p.categories?.slug||"",description:p.short_description||p.description||""});}
 function renderDirectory(categories){
  $("#categoryCount").textContent=categories.length+" catégories";
- $("#categoryDirectory").innerHTML=categories.map((c,i)=>'<a class="categoryTile" href="category.html?slug='+encodeURIComponent(c.slug)+'"><div class="categoryTileTop"><span class="categoryTileIcon" aria-hidden="true">'+iconFor(c.name)+'</span><span class="categoryTileNumber">'+String(i+1).padStart(2,"0")+'</span></div><div><h2>'+safe(c.name)+'</h2><p>Découvrir la sélection</p></div><span class="categoryTileArrow" aria-hidden="true">↗</span></a>').join("");
+ $("#categoryDirectory").innerHTML=categories.map((c,i)=>'<a class="categoryTile" href="category.html?slug='+encodeURIComponent(c.slug)+'"><div class="categoryTileMedia">'+(c.image_url?'<img loading="lazy" src="'+safe(c.image_url)+'" alt="'+safe(c.name)+'">' : '<span class="material-symbols-rounded">'+safe(c.icon_name||"category")+'</span>')+'<span class="categoryTileNumber">'+String(i+1).padStart(2,"0")+'</span></div><div class="categoryTileCopy"><h2>'+safe(c.name)+'</h2><p>'+safe(c.description||"Découvrez la sélection HIGHEND TECH.")+'</p></div><span class="categoryTileArrow" aria-hidden="true">↗</span></a>').join("");
 }
 function renderProducts(){
  const sort=$("#categorySort").value;
@@ -22,7 +22,7 @@ function renderProducts(){
  else if(sort==="price-high")list.sort((a,b)=>Number(b.price)-Number(a.price));
  else if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"fr"));
  else list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- $("#categoryProductGrid").innerHTML=list.map(p=>{const image=p.product_images?.slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="categoryProductCard" href="'+productUrl(p)+'"><div class="categoryProductMedia"><img loading="lazy" src="'+safe(image)+'" alt="'+safe(p.name)+'"></div><small>'+safe(activeCategory.name)+'</small><h3>'+safe(p.name)+'</h3><strong>'+money(p.price)+'</strong></a>';}).join("");
+ $("#categoryProductGrid").innerHTML=list.map(p=>{const image=p.product_images?.slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="categoryProductCard'+(Number(p.stock_quantity)<=0?" is-out-of-stock":"") +'" href="'+productUrl(p)+'"><div class="categoryProductMedia"><img loading="lazy" src="'+safe(image)+'" alt="'+safe(p.name)+'">'+(Number(p.stock_quantity)<=0?'<span class="stockTag">Épuisé</span>':"") +'</div><small>'+safe(activeCategory.name)+'</small><h3>'+safe(p.name)+'</h3><strong>'+money(p.price)+'</strong></a>';}).join("");
  $("#categoryEmpty").hidden=list.length>0;
 }
 async function init(){
@@ -30,8 +30,8 @@ async function init(){
  try{
  await (window.HT_SUPABASE_READY||Promise.resolve());
  const [cr,pr]=await Promise.all([
- db.from("categories").select("id,name,slug,sort_order").eq("is_active",true).order("sort_order"),
- db.from("products").select("id,name,price,short_description,description,status,stock_quantity,created_at,categories(name,slug),product_images(image_url,sort_order,is_primary)").eq("status","active").gt("stock_quantity",0).order("created_at",{ascending:false})
+ db.from("categories").select("id,name,slug,description,image_url,icon_name,sort_order,nav_sort_order,is_nav_visible,is_featured,featured_sort_order").eq("is_active",true).order("sort_order"),
+ db.from("products").select("id,name,price,short_description,description,status,stock_quantity,created_at,categories(name,slug),product_images(image_url,sort_order,is_primary)").eq("status","active").order("created_at",{ascending:false})
  ]);
  if(cr.error)throw cr.error;if(pr.error)throw pr.error;
  const categories=cr.data||[];products=pr.data||[];
