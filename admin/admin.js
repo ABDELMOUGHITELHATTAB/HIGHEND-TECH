@@ -4,7 +4,7 @@ const $ = (s,root=document) => root.querySelector(s);
 const $$ = (s,root=document) => [...root.querySelectorAll(s)];
 const db = window.HT_SUPABASE;
 const state = {user:null,profile:null,page:"overview",products:[],categories:[],orders:[],customers:[],settings:null,sections:[],offers:[],rates:[],expenses:[],items:[],costs:{},theme:localStorage.getItem("ht-admin-theme")||"light",range:"month"};
-const labels = {overview:"Vue d’ensemble",orders:"Commandes",products:"Produits",inventory:"Inventaire",customers:"Clients",analytics:"Analyses",storefront:"Page d’accueil",offers:"Promotions",settings:"Paramètres"};
+const labels = {overview:"Vue d’ensemble",orders:"Commandes",products:"Produits",categories:"Catégories",inventory:"Inventaire",customers:"Clients",analytics:"Analyses",storefront:"Page d’accueil",offers:"Promotions",settings:"Paramètres"};
 const money = n => new Intl.NumberFormat("fr-MA",{style:"currency",currency:"MAD",maximumFractionDigits:0}).format(Number(n)||0);
 const date = v => v ? new Date(v).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}) : "—";
 const stamp = v => v ? new Date(v).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
@@ -60,7 +60,7 @@ async function loadAll(){
 }
 function navigate(page){state.page=page;$("#pageCrumb").textContent=labels[page]||page;$$(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===page));document.body.classList.remove("mobile-nav");render();}
 function render(){
- const pages={overview:overviewPage,products:productsPage,orders:ordersPage,inventory:inventoryPage,customers:customersPage,analytics:analyticsPage,storefront:storefrontPage,offers:offersPage,settings:settingsPage};
+ const pages={overview:overviewPage,products:productsPage,categories:categoriesPage,orders:ordersPage,inventory:inventoryPage,customers:customersPage,analytics:analyticsPage,storefront:storefrontPage,offers:offersPage,settings:settingsPage};
  $("#pageContent").innerHTML=(pages[state.page]||overviewPage)();
 }
 function ordersForRange(){
@@ -84,6 +84,69 @@ function overviewPage(){
 }
 function statCard(title,value,icon,foot,tone=""){return '<div class="stat-card" style="--tint:'+(tone==="gold"?"var(--gold)":tone==="green"?"var(--aqua)":"var(--blue)")+'"><div class="stat-top"><span>'+title+'</span><span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-foot">'+foot+'</div></div>';}
 function orderRows(rows){if(!rows.length)return empty("Aucune commande pour le moment");return '<div class="order-list">'+rows.map(o=>'<div class="order-row"><div class="order-mark">#'+esc(o.order_number)+'</div><div class="order-main"><b>'+esc(o.customer_name)+'</b><small>'+stamp(o.created_at)+' · '+esc(o.shipping_city)+'</small></div><div class="order-amount">'+money(o.total)+'</div>'+status(o.status)+'</div>').join("")+'</div>';}
+
+function categoriesPage(){
+ const navCount=state.categories.filter(c=>c.is_active&&c.is_nav_visible).length;
+ const featuredCount=state.categories.filter(c=>c.is_active&&c.is_featured).length;
+ const rows=state.categories.map(c=>{
+  const productCount=state.products.filter(p=>p.category_id===c.id).length;
+  const flags=(c.is_nav_visible?'<span class="cat-chip nav">Barre du haut</span>':'')+(c.is_featured?'<span class="cat-chip featured">À la une</span>':'')+(!c.is_active?'<span class="cat-chip off">Masquée</span>':'');
+  return '<tr><td><div class="category-admin-cell">'+(c.image_url?'<img class="category-admin-image" src="'+esc(c.image_url)+'" alt="">':'<span class="category-admin-image icon"><span class="material-symbols-rounded">'+esc(c.icon_name||"category")+'</span></span>')+'<div><b>'+esc(c.name)+'</b><small>/'+esc(c.slug)+'</small></div></div></td><td>'+productCount+' produit(s)</td><td><div class="cat-chip-list">'+(flags||'<span class="cat-chip neutral">Catalogue seulement</span>')+'</div></td><td><span class="status '+(c.is_active?"delivered":"cancelled")+'">'+(c.is_active?"Active":"Inactive")+'</span></td><td><div class="actions"><button class="mini-btn" data-action="edit-category" data-id="'+c.id+'" title="Modifier"><span class="material-symbols-rounded">edit</span></button><button class="mini-btn del" data-action="delete-category" data-id="'+c.id+'" title="Supprimer"><span class="material-symbols-rounded">delete</span></button></div></td></tr>';
+ }).join("");
+ return pageHead("CATALOGUE","Catégories","Créez autant de catégories que nécessaire et choisissez lesquelles apparaissent dans la navigation et la sélection d’accueil.",btn("+ Ajouter une catégorie","new-category","primary"))+
+ '<div class="stats-grid">'+statCard("Catégories",state.categories.length,"◈","Univers enregistrés")+statCard("Barre de navigation",navCount+"/7","⌁","Maximum 7 catégories")+statCard("Catégories phares",featuredCount+"/4","✦","Sélection sur l’accueil")+statCard("Produits classés",state.products.filter(p=>p.category_id).length,"▦","Produits liés à une catégorie")+'</div>'+
+ '<div class="category-admin-guidance"><b>Comment ça fonctionne ?</b><span>La première entrée du menu client est toujours « Toutes les catégories ». Vous choisissez ensuite jusqu’à 7 catégories à afficher dans la barre du haut, et jusqu’à 4 catégories phares sur la page d’accueil.</span></div>'+
+ '<div class="toolbar"><input id="categorySearchAdmin" placeholder="Rechercher une catégorie…"><select id="categoryFilterAdmin"><option value="">Toutes les catégories</option><option value="nav">Dans la barre du haut</option><option value="featured">Catégories phares</option><option value="inactive">Inactives</option></select></div>'+
+ '<div class="table-wrap"><table><thead><tr><th>CATÉGORIE</th><th>PRODUITS</th><th>EMPLACEMENTS</th><th>STATUT</th><th>ACTIONS</th></tr></thead><tbody id="categoryAdminRows">'+(rows||"")+'</tbody></table></div>'+
+ (!state.categories.length?empty("Aucune catégorie créée. Ajoutez votre première catégorie pour commencer."):"");
+}
+function categoryModal(c){
+ const edit=!!c;
+ const body='<form id="categoryForm"><input type="hidden" name="id" value="'+(c?.id||"")+'"><div class="modal-grid">'+
+ '<label class="field full">Titre de la catégorie<input name="name" required maxlength="70" value="'+esc(c?.name||"")+'" placeholder="Ex. Coques & protections"></label>'+
+ '<label class="field full">Slug / URL<input name="slug" maxlength="85" value="'+esc(c?.slug||"")+'" placeholder="coques-protections"><small>Identifiant de l’adresse de la page catégorie. Généré depuis le titre si laissé vide.</small></label>'+
+ '<label class="field full">Description<textarea name="description" maxlength="300" placeholder="Une courte description présentée dans la page de la catégorie…">'+esc(c?.description||"")+'</textarea></label>'+
+ '<label class="field full">Image de la catégorie — Toutes les catégories<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><small>Image horizontale recommandée. JPG, PNG, WEBP ou AVIF · 5 Mo maximum.</small></label>'+
+ '<label class="field full">Ou URL de l’image<input name="image_url" type="url" value="'+esc(c?.image_url||"")+'" placeholder="https://…"></label>'+
+ '<label class="field full">Nom de l’icône Google Material Symbols<input name="icon_name" maxlength="50" value="'+esc(c?.icon_name||"category")+'" placeholder="headphones"><small>Écrivez le nom de l’icône Google, par exemple : headphones, bolt, shield, cable, smartwatch, phone_iphone.</small></label>'+
+ '<div class="category-icon-preview field full"><span class="material-symbols-rounded" id="categoryIconPreview">'+esc(c?.icon_name||"category")+'</span><small>Aperçu de l’icône utilisée dans « Nos catégories phares »</small></div>'+
+ '<label class="field">Ordre général<input name="sort_order" type="number" step="1" value="'+Number(c?.sort_order??(state.categories.length+1)*10)+'"></label>'+
+ '<label class="field">Ordre dans la barre<input name="nav_sort_order" type="number" step="1" value="'+Number(c?.nav_sort_order??(state.categories.length+1)*10)+'"></label>'+
+ '<label class="field">Ordre dans les catégories phares<input name="featured_sort_order" type="number" step="1" value="'+Number(c?.featured_sort_order??(state.categories.length+1)*10)+'"></label>'+
+ '<div class="field full category-checks"><label class="check-row"><input type="checkbox" name="is_nav_visible" '+(c?.is_nav_visible?"checked":"")+'> Afficher dans la barre sous le Header (maximum 7)</label><label class="check-row"><input type="checkbox" name="is_featured" '+(c?.is_featured?"checked":"")+'> Afficher dans « Nos catégories phares » (maximum 4)</label><label class="check-row"><input type="checkbox" name="is_active" '+(c?.is_active!==false?"checked":"")+'> Catégorie active et visible dans « Toutes les catégories »</label></div></div></form>';
+ openModal(edit?"Modifier la catégorie":"Créer une catégorie",body,true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="categoryForm">Enregistrer la catégorie</button>');
+ const iconInput=$('#categoryForm [name="icon_name"]');
+ iconInput?.addEventListener("input",()=>{$("#categoryIconPreview").textContent=iconInput.value.trim()||"category";});
+}
+async function saveCategory(form){
+ const f=new FormData(form),id=String(f.get("id")||"")||crypto.randomUUID(),name=String(f.get("name")||"").trim();
+ const categorySlug=slug(String(f.get("slug")||"").trim()||name);
+ if(!name||!categorySlug)throw new Error("Le titre et le slug sont obligatoires.");
+ const nav=!!f.get("is_nav_visible"),featured=!!f.get("is_featured"),active=!!f.get("is_active");
+ const navCount=state.categories.filter(x=>x.is_active&&x.is_nav_visible&&x.id!==id).length;
+ const featuredCount=state.categories.filter(x=>x.is_active&&x.is_featured&&x.id!==id).length;
+ if(active&&nav&&navCount>=7)throw new Error("La barre du haut accepte 7 catégories au maximum.");
+ if(active&&featured&&featuredCount>=4)throw new Error("La sélection « Nos catégories phares » accepte 4 catégories au maximum.");
+ const file=form.querySelector('[name="image_file"]')?.files?.[0];
+ if(file&&(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>5*1024*1024))throw new Error("Image invalide : choisissez JPG, PNG, WEBP ou AVIF de 5 Mo maximum.");
+ let imageUrl=String(f.get("image_url")||"").trim()||null,uploadedPath=null;
+ if(file){
+  const ext=(file.name.split(".").pop()||"webp").toLowerCase().replace(/[^a-z0-9]/g,"")||"webp";
+  uploadedPath="categories/"+id+"/"+Date.now()+"-"+slug(file.name.replace(/\.[^.]+$/,""))+"."+ext;
+  const up=await db.storage.from("category-images").upload(uploadedPath,file,{contentType:file.type,upsert:false});
+  if(up.error)throw up.error;
+  imageUrl=db.storage.from("category-images").getPublicUrl(uploadedPath).data.publicUrl;
+ }
+ const payload={id,name,slug:categorySlug,description:String(f.get("description")||"").trim()||null,image_url:imageUrl,icon_name:String(f.get("icon_name")||"category").trim()||"category",sort_order:Number(f.get("sort_order")||0),nav_sort_order:Number(f.get("nav_sort_order")||0),featured_sort_order:Number(f.get("featured_sort_order")||0),is_nav_visible:nav,is_featured:featured,is_active:active,updated_at:new Date().toISOString()};
+ const result=await db.from("categories").upsert(payload).select("*").single();
+ if(result.error){if(uploadedPath)await db.storage.from("category-images").remove([uploadedPath]);throw result.error;}
+ closeModal();await loadAll();render();toast("Catégorie enregistrée.");
+}
+function filterCategoriesAdmin(){
+ const q=($("#categorySearchAdmin")?.value||"").toLowerCase(),filter=$("#categoryFilterAdmin")?.value||"";
+ $("#categoryAdminRows tr").forEach(tr=>{const c=state.categories.find(x=>x.id===tr.querySelector("[data-id]")?.dataset.id);const text=tr.innerText.toLowerCase();tr.hidden=!(text.includes(q)&&(!filter||(filter==="nav"?c?.is_nav_visible:filter==="featured"?c?.is_featured:!c?.is_active)));});
+}
+
 function productsPage(){
  const rows=state.products.map(p=>'<tr><td><div class="product-cell"><img class="product-thumb" src="'+esc(p.product_images?.[0]?.image_url||"")+'" onerror="this.style.opacity=.15" alt=""><div><b>'+esc(p.name)+'</b><small>'+esc(p.sku||"Sans SKU")+'</small></div></div></td><td>'+esc(p.categories?.name||"—")+'</td><td><b>'+money(p.price)+'</b><small>Coût : '+(state.costs[p.id]!==undefined?money(state.costs[p.id]):"Non renseigné")+'</small></td><td>'+Number(p.stock_quantity)+'</td><td><span class="status '+(p.status==="active"?"delivered":p.status==="draft"?"pending":"cancelled")+'">'+({active:"Actif",draft:"Brouillon",archived:"Archivé"}[p.status])+'</span></td><td><div class="actions"><button class="mini-btn" data-action="edit-product" data-id="'+p.id+'" title="Modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L19.2 8.3l-3.5-3.5L4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.9 6.6 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="mini-btn" data-action="toggle-product" data-id="'+p.id+'" title="Activer / archiver">◉</button><button class="mini-btn del" data-action="delete-product" data-id="'+p.id+'" title="Supprimer">×</button></div></td></tr>').join("");
  return pageHead("CATALOGUE","Produits","Gérez votre catalogue, les prix, les variantes et les stocks.",btn("+ Ajouter un produit","new-product","primary"))+
@@ -188,7 +251,7 @@ function customerModal(c){
 }
 function exportCSV(rows,name){const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".csv";a.click();URL.revokeObjectURL(a.href);}
 function bindFilters(){
- $("#productSearch")?.addEventListener("input",filterProducts);$("#productStatus")?.addEventListener("change",filterProducts);
+ $("#productSearch")?.addEventListener("input",filterProducts);$("#productStatus")?.addEventListener("change",filterProducts);$("#categorySearchAdmin")?.addEventListener("input",filterCategoriesAdmin);$("#categoryFilterAdmin")?.addEventListener("change",filterCategoriesAdmin);
  $("#orderSearch")?.addEventListener("input",filterOrders);$("#orderStatus")?.addEventListener("change",filterOrders);
  $("#customerSearch")?.addEventListener("input",filterCustomers);$("#inventorySearch")?.addEventListener("input",filterInventory);
  $("#analyticsRange")?.addEventListener("change",e=>{state.range=e.target.value;render();});
@@ -203,6 +266,9 @@ async function onAction(el){
  if(a==="close-modal")closeModal();
  else if(a==="refresh"){await loadAll();render();toast("Données actualisées.");}
  else if(a==="new-product")productModal();
+ else if(a==="new-category")categoryModal();
+ else if(a==="edit-category")categoryModal(state.categories.find(c=>c.id===id));
+ else if(a==="delete-category"){const c=state.categories.find(x=>x.id===id),linked=state.products.filter(p=>p.category_id===id).length;if(linked){throw new Error("Cette catégorie contient "+linked+" produit(s). Réaffectez-les à une autre catégorie avant de la supprimer.");}if(confirm("Supprimer définitivement la catégorie « "+(c?.name||"")+" » ?")){const r=await db.from("categories").delete().eq("id",id);if(r.error)throw r.error;await loadAll();render();toast("Catégorie supprimée.");}}
  else if(a==="edit-product")productModal(state.products.find(p=>p.id===id));
  else if(a==="delete-product"){if(confirm("Supprimer définitivement ce produit ?")){const r=await db.from("products").delete().eq("id",id);if(r.error)throw r.error;await loadAll();render();toast("Produit supprimé.");}}
  else if(a==="toggle-product"){const p=state.products.find(x=>x.id===id),next=p.status==="active"?"archived":"active";const r=await db.from("products").update({status:next}).eq("id",id);if(r.error)throw r.error;await loadAll();render();toast("Statut modifié.");}
@@ -231,6 +297,7 @@ document.addEventListener("submit",async e=>{
  try{
  if(f.id==="loginForm"){const {data,error}=await db.auth.signInWithPassword({email:$("#loginEmail").value,password:$("#loginPassword").value});if(error)throw error;await enter(data.user);}
  if(f.id==="productForm")await saveProduct(f);
+ if(f.id==="categoryForm")await saveCategory(f);
  if(f.id==="stockForm")await saveStock(f);
  if(f.id==="rateForm"){const d=Object.fromEntries(new FormData(f));const r=d.id?await db.from("shipping_rates").update({city:d.city,fee:Number(d.fee)}).eq("id",d.id):await db.from("shipping_rates").insert({city:d.city,fee:Number(d.fee)});if(r.error)throw r.error;closeModal();await loadAll();render();toast("Tarif enregistré.");}
  if(f.id==="expenseForm"){const d=Object.fromEntries(new FormData(f));d.amount=Number(d.amount);d.created_by=state.user.id;const r=await db.from("store_expenses").insert(d);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Dépense enregistrée.");}
