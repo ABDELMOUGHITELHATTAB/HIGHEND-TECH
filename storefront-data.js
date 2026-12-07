@@ -26,7 +26,7 @@ async function init(){
  db.from("categories").select("id,name,slug,description,image_url,icon_name,sort_order,is_active,is_nav_visible,nav_sort_order,is_featured,featured_sort_order").eq("is_active",true).order("sort_order"),
  db.from("store_settings").select("whatsapp_phone,store_name").eq("id",1).maybeSingle()
  ]);
- if(pr.error)throw pr.error;
+ if(pr.error)throw pr.error;if(cr.error)throw cr.error;
  const products=pr.data||[],sections=sr.data||[],categories=cr.data||[],section=k=>sections.find(s=>s.section_key===k);
  const setVisible=(key,selector)=>{const s=section(key),el=$(selector);if(el&&s)el.hidden=!s.is_enabled;};
  setVisible("hero","#featuredProduct");setVisible("best_sellers","#catalogue");setVisible("campaign",".campaignSlide");setVisible("new_arrivals","#newArrivals");setVisible("offers","#offers");setVisible("categories","#categories");setVisible("shipping","#shipping");setVisible("packs","#packs");setVisible("faq","#faq");
