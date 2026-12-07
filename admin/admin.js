@@ -62,6 +62,7 @@ function navigate(page){state.page=page;$("#pageCrumb").textContent=labels[page]
 function render(){
  const pages={overview:overviewPage,products:productsPage,categories:categoriesPage,orders:ordersPage,inventory:inventoryPage,customers:customersPage,analytics:analyticsPage,storefront:storefrontPage,offers:offersPage,settings:settingsPage};
  $("#pageContent").innerHTML=(pages[state.page]||overviewPage)();
+ bindFilters();
 }
 function ordersForRange(){
  const now=new Date(), start=new Date(now);
