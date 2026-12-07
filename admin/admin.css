@@ -47,3 +47,21 @@ body.dark{--aqua:#83eee8;--aqua-bg:#16383b}
 .ht-arrow{width:1em;height:1em;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 .ht-arrow:before,.ht-arrow:after{display:none}
 .ht-arrow:empty:after{content:"";display:block;width:.55em;height:.55em;border-top:1.7px solid currentColor;border-right:1.7px solid currentColor;transform:rotate(45deg)}
+
+/* Category management workspace */
+.category-admin-guidance{display:flex;gap:12px;align-items:flex-start;padding:15px 17px;margin:0 0 17px;border:1px solid color-mix(in srgb,var(--aqua) 28%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--aqua-bg) 55%,var(--surface));color:var(--muted);font-size:11px;line-height:1.7}
+.category-admin-guidance b{color:var(--ink);white-space:nowrap}
+.category-admin-cell{display:flex;align-items:center;gap:11px;min-width:210px}
+.category-admin-image{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--surface2);border:1px solid var(--line);flex:none}
+.category-admin-image.icon{display:grid;place-items:center;color:var(--blue2);font-size:22px}
+.category-admin-image.icon .material-symbols-rounded{font-size:24px}
+.cat-chip-list{display:flex;flex-wrap:wrap;gap:5px;max-width:220px}
+.cat-chip{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.cat-chip.nav{background:var(--aqua-bg);color:#168c91}
+.cat-chip.featured{background:var(--gold-bg);color:var(--gold)}
+.cat-chip.off,.cat-chip.neutral{background:var(--surface2);color:var(--muted)}
+.category-icon-preview{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.category-icon-preview .material-symbols-rounded{font-size:32px;color:var(--gold)}
+.category-icon-preview small{font-size:10px;color:var(--muted)}
+.category-checks{display:grid;gap:12px;padding:14px;border-radius:13px;background:var(--surface2)}
+@media(max-width:720px){.category-admin-guidance{display:grid}.category-admin-guidance b{white-space:normal}.cat-chip-list{max-width:160px}}
