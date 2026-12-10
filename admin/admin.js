@@ -239,6 +239,11 @@ function productModal(p){
  '<label class="field full">Description courte<textarea name="short_description" rows="2">'+esc(p?.short_description||"")+'</textarea></label>'+
  '<label class="field full">Description détaillée<textarea name="description" rows="5">'+esc(p?.description||"")+'</textarea></label>'+
  '<div class="field full product-image-admin"><div class="image-admin-heading"><b>Galerie produit</b><span>Ordre d’affichage · la première image sera principale</span></div><div class="image-standard-note"><strong>FORMAT OFFICIEL HIGHEND TECH</strong><b>2048 × 2048 px · ratio 1:1 · WebP</b><small>Les fichiers importés seront automatiquement centrés sur un canevas carré clair, sans étirer ni couper le produit. Taille maximale après optimisation : 5 Mo.</small></div><label class="field">Ajouter des photos depuis votre appareil<input id="productImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><div id="productImageList" class="product-image-list"></div><label class="field">Ajouter des liens d’images (un lien par ligne)<textarea id="productImageUrls" rows="2" placeholder="https://…"></textarea></label><button type="button" class="btn secondary" id="addProductImageUrls">Ajouter les liens à la galerie</button></div>'+
+ '<label class="field full">Vidéo produit (lien direct MP4 ou WebM)<input name="video_url" type="url" value="'+esc(spec.video_url||"")+'" placeholder="https://…/video.mp4"></label>'+
+ '<label class="field full">Badge personnalisé (facultatif)<input name="badge_label" maxlength="24" value="'+esc(spec.badge_label||"")+'" placeholder="Ex. ÉDITION LIMITÉE"></label>'+
+ '<label class="field full">FAQ produit (une ligne par question : Question | Réponse)<textarea name="product_faq" rows="4" placeholder="Est-il compatible ? | Oui, il est compatible.">'+esc(Array.isArray(spec.faq)?spec.faq.map(x=>(x.question||"")+" | "+(x.answer||"")).join("\n"):"")+'</textarea></label>'+
+ '<label class="field full">SEO — Titre de la page<input name="seo_title" maxlength="70" value="'+esc(p?.seo_title||"")+'" placeholder="Généré automatiquement si vide"></label>'+
+ '<label class="field full">SEO — Description<textarea name="seo_description" rows="2" maxlength="160" placeholder="Générée automatiquement si vide">'+esc(p?.seo_description||"")+'</textarea></label>'+
  '<label class="field full">Variantes (une par ligne, ex. Noir | 128 Go)<textarea name="variants" rows="3" placeholder="Noir | 128 Go&#10;Blanc | 256 Go">'+esc(Array.isArray(spec.variants)?spec.variants.join("\n"):"")+'</textarea></label>'+
  '<label class="field full">Caractéristiques techniques (une par ligne : Nom | Valeur)<textarea name="technical_specs" rows="5" placeholder="Connectivité | Bluetooth 5.3&#10;Autonomie | 30 heures&#10;Garantie | 12 mois">'+esc(details)+'</textarea></label>'+
  '<label class="field full">Points forts (un par ligne)<textarea name="highlights" rows="3" placeholder="Réduction de bruit active&#10;Autonomie longue durée">'+esc(Array.isArray(spec.highlights)?spec.highlights.join("\n"):"")+'</textarea></label>'+
@@ -285,10 +290,13 @@ async function saveProduct(form){
   category_id:f.get("category_id")||null,price:Number(f.get("price")),compare_at_price:String(f.get("compare_at_price")||"").trim()===""?null:Number(f.get("compare_at_price")),
   stock_quantity:Number(f.get("stock_quantity")||0),low_stock_threshold:Number(f.get("low_stock_threshold")||0),status:f.get("status"),
   short_description:String(f.get("short_description")||""),description:String(f.get("description")||""),
+  seo_title:String(f.get("seo_title")||"").trim()||null,seo_description:String(f.get("seo_description")||"").trim()||null,
   is_featured:f.has("is_featured"),is_new_arrival:f.has("is_new_arrival"),
   specifications:{...(state.products.find(x=>x.id===id)?.specifications||{}),variants:String(f.get("variants")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean),
    details:String(f.get("technical_specs")||"").split(/\n+/).map(line=>{const parts=line.split("|");return {label:(parts.shift()||"").trim(),value:parts.join("|").trim()};}).filter(x=>x.label&&x.value),
-   highlights:String(f.get("highlights")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean)}
+   highlights:String(f.get("highlights")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean),
+   video_url:String(f.get("video_url")||"").trim()||null,badge_label:String(f.get("badge_label")||"").trim()||null,
+   faq:String(f.get("product_faq")||"").split(/\n+/).map(line=>{const parts=line.split("|");return {question:(parts.shift()||"").trim(),answer:parts.join("|").trim()};}).filter(x=>x.question&&x.answer)}
  };
  if(!name)throw new Error("Le nom du produit est obligatoire.");
  if(!Number.isFinite(payload.price)||payload.price<0)throw new Error("Prix de vente invalide.");
