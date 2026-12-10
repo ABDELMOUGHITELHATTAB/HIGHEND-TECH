@@ -2,67 +2,103 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff"><meta name="description" content="Découvrez votre accessoire HIGHEND TECH et commandez directement depuis sa fiche produit.">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="favicon-180.png"><title>Fiche produit — HIGHEND TECH</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f8f9fc"><meta name="description" content="Découvrez les détails, les photos et les caractéristiques de ce produit HIGHEND TECH.">
+<meta property="og:type" content="product"><meta property="og:site_name" content="HIGHEND TECH">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="favicon-180.png">
+<title>Produit — HIGHEND TECH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="product.css">
 </head>
 <body class="productPage">
-<div class="topline">LIVRAISON PARTOUT AU MAROC <i></i> PAIEMENT À LA LIVRAISON <i></i> L’EXIGENCE TECHNOLOGIQUE, AU QUOTIDIEN</div>
+<div class="topline">LIVRAISON PARTOUT AU MAROC <i></i> PAIEMENT À LA LIVRAISON <i></i> HIGHEND TECH — TECHNOLOGIE AVEC DISTINCTION</div>
 <header class="siteHeader productHeader">
   <a class="logo" href="index.html#top" aria-label="HIGHEND TECH — Accueil"><img src="highend-tech-horizontal.png" alt="HIGHEND TECH" width="220" height="67"></a>
   <div class="headerSearch"><span aria-hidden="true">⌕</span><input id="productSearch" type="search" placeholder="Rechercher un accessoire..." aria-label="Rechercher un produit"><button id="productSearchGo" type="button">Rechercher</button></div>
-  <div class="headerActions"><a class="whatsappBtn" href="https://wa.me/212600000000" target="_blank" rel="noopener"><svg class="whatsappIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.52 3.48A11.8 11.8 0 0 0 12.13 0C5.6 0 .28 5.31.28 11.84c0 2.09.55 4.13 1.6 5.93L.18 24l6.39-1.67a11.85 11.85 0 0 0 5.56 1.41h.01c6.53 0 11.85-5.31 11.86-11.84a11.77 11.77 0 0 0-3.48-8.42ZM12.14 21.7h-.01a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.79.99 1.01-3.69-.23-.38a9.82 9.82 0 0 1-1.51-5.2c0-5.43 4.42-9.85 9.86-9.85a9.8 9.8 0 0 1 6.97 2.89 9.78 9.78 0 0 1 2.88 6.98c0 5.43-4.42 9.84-9.8 9.84Zm5.41-7.37c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.5 1.7.64.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.13-.27-.2-.57-.35Z"/></svg><span>WhatsApp</span></a></div>
+  <div class="headerActions"><a class="whatsappBtn" id="headerWhatsApp" href="#" target="_blank" rel="noopener" hidden><span class="whatsappIcon" aria-hidden="true">◉</span><span>WhatsApp</span></a></div>
 </header>
 <nav class="categoryBar productNav" id="nav" aria-label="Catégories de produits"><a href="category.html?view=all" class="categoryLink categoryAllLink active">Toutes les catégories</a></nav>
-<main id="top">
-  <div class="productBreadcrumb"><a href="index.html">Accueil</a><span>／</span><a id="crumbCategory" href="category.html?view=all">Catégories</a><span>／</span><span id="crumbName">Produit</span></div>
-  <section class="productHero" aria-labelledby="productName">
-    <div class="productGallery">
-      <div class="galleryGlow"></div><div class="galleryImage"><img id="productImage" src="" alt="" fetchpriority="high"></div>
-      <span class="galleryIndex">HIGHEND TECH <b>／</b> SÉLECTION</span><span class="gallerySeal">CHOISI<br>AVEC SOIN</span>
-    </div>
-    <div class="productSummary">
-      <p class="productEyebrow"><span></span> ACCESSOIRE SÉLECTIONNÉ</p>
-      <p class="productCategory" id="productCategory">AUDIO · SANS FIL</p>
-      <h1 id="productName">Votre produit</h1>
-      <p class="productLead" id="productShort">Un accessoire pensé pour rendre votre quotidien plus simple.</p>
-      <div class="productHighlights" id="productHighlights"></div>
-      <div class="productPriceLine"><strong id="productPrice">0 DH</strong><span id="productAvailability">DISPONIBLE À LA COMMANDE</span></div>
-      <div class="productTrust"><div><span>·</span><p><b>Commande simple</b><small>Directement depuis cette page</small></p></div><div><span>⌁</span><p><b>Paiement à la livraison</b><small>Modalités confirmées par notre équipe</small></p></div><div><span><span class="ht-arrow" aria-hidden="true"></span></span><p><b>Livraison au Maroc</b><small>Frais et délai confirmés avant envoi</small></p></div></div>
-      <a class="jumpOrder" href="#orderSection">Commander ce produit <b>↓</b></a>
-      <p class="productMicrocopy">Pas de panier. Votre demande est envoyée directement à notre équipe.</p>
-    </div>
-  </section>
-
-  <section class="orderSection" id="orderSection">
-    <div class="orderIntro"><p class="productEyebrow"><span></span> ON S'OCCUPE DU RESTE</p><h2>Votre commande,<br><i>en quelques instants.</i></h2><p>Renseignez vos coordonnées. Notre équipe vous contacte pour confirmer la disponibilité, les frais et le délai de livraison.</p><div class="orderMiniSteps"><span><b>01</b> Vos coordonnées</span><span><b>02</b> Confirmation</span><span><b>03</b> Livraison</span></div></div>
-    <form class="orderForm" id="directOrderForm" novalidate>
-      <div class="formTop"><div><small>VOTRE COMMANDE</small><h3 id="formProductName">Votre produit</h3></div><strong id="formProductPrice">0 DH</strong></div>
-      <div class="formQuantity"><label for="quantity">Quantité</label><div class="quantityControl"><button type="button" id="qtyMinus" aria-label="Diminuer la quantité">−</button><output id="qtyValue" for="quantity">1</output><button type="button" id="qtyPlus" aria-label="Augmenter la quantité">+</button></div><input type="hidden" id="quantity" name="quantity" value="1"></div>
-      <div class="formGrid">
-        <label class="field"><span>Nom complet <i>*</i></span><input name="fullName" autocomplete="name" placeholder="Votre nom et prénom" required><small class="fieldError"></small></label>
-        <label class="field"><span>Téléphone <i>*</i></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00" required><small class="fieldError"></small></label>
-        <label class="field"><span>Ville <i>*</i></span><input name="city" autocomplete="address-level2" placeholder="Votre ville" required><small class="fieldError"></small></label>
-        <label class="field"><span>Adresse détaillée <i>*</i></span><input name="address" autocomplete="street-address" placeholder="Quartier, rue, numéro..." required><small class="fieldError"></small></label>
-        <label class="field fieldWide"><span>Une précision ? <small>(facultatif)</small></span><textarea name="note" rows="3" placeholder="Couleur souhaitée, repère pour le livreur... "></textarea><small class="fieldError"></small></label>
+<main id="top" class="productMain">
+  <div class="productBreadcrumb"><a href="index.html">Accueil</a><span>/</span><a id="crumbCategory" href="category.html?view=all">Catégories</a><span>/</span><span id="crumbName">Produit</span></div>
+  <div class="productLoading" id="productLoading"><span class="loadingSpinner"></span>Préparation de votre expérience produit…</div>
+  <div id="productUnavailable" class="productUnavailable" hidden><h1>Ce produit n'est pas disponible.</h1><p>Il a peut-être été retiré ou son lien n'est plus valide.</p><a class="htPrimaryButton" href="index.html#catalogue">Retour à la boutique</a></div>
+  <div id="productContent" hidden>
+    <section class="productHero" aria-labelledby="productName">
+      <div class="productGalleryColumn">
+        <div class="productGallery" id="productGallery">
+          <div class="galleryTopline"><span>HIGHEND TECH <b>/</b> PRODUCT VIEW</span><span id="galleryCounter">01 / 01</span></div>
+          <div class="galleryBadgeStack" id="galleryBadges"></div>
+          <button class="galleryArrow galleryPrev" id="galleryPrev" type="button" aria-label="Image précédente">‹</button>
+          <button class="galleryStage" id="galleryOpen" type="button" aria-label="Agrandir l'image du produit">
+            <img id="productImage" src="" alt="" fetchpriority="high">
+            <span class="galleryZoomHint"><span>＋</span> Agrandir</span>
+          </button>
+          <button class="galleryArrow galleryNext" id="galleryNext" type="button" aria-label="Image suivante">›</button>
+          <div class="galleryBottomline"><span>IMAGE PRODUIT · FORMAT 1:1</span><span class="galleryProgress"><i id="galleryProgress"></i></span></div>
+        </div>
+        <div class="galleryThumbRail" id="galleryThumbs" aria-label="Autres images du produit"></div>
+        <p class="galleryHelper">Images présentées à titre de référence. Les détails visuels peuvent varier selon la variante.</p>
       </div>
-      <div class="orderTotal"><span>Total produits <small>Hors frais de livraison</small></span><strong id="orderTotal">0 DH</strong></div>
-      <button class="submitOrder" type="submit"><span>Confirmer ma demande sur WhatsApp</span><b><span class="ht-arrow" aria-hidden="true"></span></b></button>
-      <p class="formFineprint"><span class="ht-check" aria-hidden="true"></span> Aucune avance demandée par ce formulaire. Les modalités de paiement et de livraison seront confirmées avec vous.</p>
-      <p class="formNotice" id="formNotice" role="alert" aria-live="polite"></p>
+      <section class="productSummary">
+        <div class="productBadges" id="productBadges"></div>
+        <p class="productCategory" id="productCategory">SÉLECTION HIGHEND TECH</p>
+        <h1 id="productName">Votre produit</h1>
+        <p class="productLead" id="productShort"></p>
+        <div class="productPriceBlock">
+          <div class="productPriceLine"><strong id="productPrice">0 DH</strong><del id="comparePrice" hidden></del><span class="discountPill" id="discountPill" hidden></span></div>
+          <p class="priceNote">Prix affiché en dirhams marocains (MAD)</p>
+        </div>
+        <div class="productAvailability"><span class="availabilityDot" id="availabilityDot"></span><span id="productAvailability">Disponibilité en cours de vérification</span><span class="skuText" id="productSku"></span></div>
+        <div class="variantBlock" id="variantBlock" hidden><div class="sectionMiniHeading"><span>CHOISISSEZ VOTRE OPTION</span><small id="variantSelected">Aucune sélection</small></div><div class="variantOptions" id="variantOptions"></div></div>
+        <div class="productHighlights" id="productHighlights"></div>
+        <div class="productPurchaseActions">
+          <button class="htPrimaryButton buyNowButton" id="buyNow" type="button"><span>Acheter maintenant</span><b>↗</b></button>
+          <a class="whatsappProductLink" id="productWhatsApp" href="#" target="_blank" rel="noopener" hidden><span>Besoin d'un conseil ?</span><b>WhatsApp</b></a>
+        </div>
+        <div class="purchaseReassurance"><span><i>01</i> Paiement à la livraison</span><span><i>02</i> Livraison partout au Maroc</span></div>
+      </section>
+    </section>
+
+    <section class="productInformation">
+      <div class="informationHeading"><p class="eyebrowLine">PRODUCT DETAILS <i></i> HIGHEND TECH</p><h2>Tout savoir sur <em>votre choix.</em></h2></div>
+      <div class="productTabs" role="tablist" aria-label="Informations du produit">
+        <button class="productTab active" type="button" role="tab" aria-selected="true" data-tab="description">Description</button>
+        <button class="productTab" type="button" role="tab" aria-selected="false" data-tab="specifications">Caractéristiques</button>
+        <button class="productTab" type="button" role="tab" aria-selected="false" data-tab="delivery">Livraison & garantie</button>
+      </div>
+      <div class="tabPanel active" id="tab-description" role="tabpanel"><h3 id="descriptionTitle">À propos du produit</h3><div id="productDescription" class="richDescription"></div></div>
+      <div class="tabPanel" id="tab-specifications" role="tabpanel" hidden><div id="specificationsContent"></div></div>
+      <div class="tabPanel" id="tab-delivery" role="tabpanel" hidden><div class="deliveryInfoGrid"><article><span class="deliveryIcon">01</span><h3>Livraison au Maroc</h3><p>Les frais de livraison sont calculés selon la ville sélectionnée et confirmés avant l'expédition.</p></article><article><span class="deliveryIcon">02</span><h3>Paiement à la livraison</h3><p>Réglez votre commande à la réception, après confirmation de votre demande par notre équipe.</p></article><article><span class="deliveryIcon">03</span><h3>Besoin d'aide ?</h3><p>Notre équipe peut vous renseigner sur la compatibilité, les caractéristiques et la disponibilité.</p></article></div></div>
+    </section>
+
+    <section class="relatedSection" id="relatedSection" hidden><div class="relatedHeading"><div><p class="eyebrowLine">THE HIGHEND SELECTION <i></i></p><h2>À découvrir <em>également.</em></h2></div><a id="relatedCategoryLink" href="category.html?view=all">Explorer la catégorie <b>↗</b></a></div><div class="relatedGrid" id="relatedGrid"></div></section>
+  </div>
+</main>
+<footer class="siteFooter productFooter"><div class="footerMain"><div class="footerBrand"><a class="logo" href="index.html#top"><img src="highend-tech-horizontal.png" alt="HIGHEND TECH" width="220" height="67"></a><h2>La technologie,<br><i>avec distinction.</i></h2><p>Des accessoires utiles, un style affirmé et une expérience d'achat pensée pour vous.</p><a class="footerWhatsApp" id="footerWhatsApp" href="#" target="_blank" rel="noopener" hidden>Parlons sur WhatsApp <b>↗</b></a></div><div class="footerColumn"><small>EXPLORER</small><a href="index.html#catalogue">Best sellers</a><a href="index.html#newArrivals">Nouveautés</a><a href="index.html#offers">Promotions</a><a href="index.html#packs">Nos packs</a><div id="footerCategoryLinks" class="footerCategoryLinks"></div><a href="category.html?view=all">Toutes les catégories</a></div><div class="footerColumn"><small>INFORMATIONS</small><a href="index.html#faq">Questions fréquentes</a><a href="index.html#shipping">Livraison & paiement</a><a href="#productInformation">Détails du produit</a><a href="index.html#faq">Contact & assistance</a></div><div class="footerContact"><small>RESTONS CONNECTÉS</small><p>Une question ? Un conseil ?<br>Notre équipe est à votre écoute.</p><a id="footerPhone" href="index.html#faq">Contactez-nous <span>↗</span></a><span>MAROC · EN LIGNE</span></div></div><div class="footerBottom"><span>© 2026 HIGHEND TECH. TOUS DROITS RÉSERVÉS.</span><span>IMAGINÉ AVEC SOIN AU MAROC <b>·</b></span><a href="#top">RETOUR EN HAUT ↑</a></div></footer>
+
+<div class="productModal" id="orderModal" hidden aria-hidden="true">
+  <div class="modalBackdrop" data-close-order></div>
+  <section class="orderDialog" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <button class="modalClose" type="button" data-close-order aria-label="Fermer">×</button>
+    <div class="modalIntro"><p class="eyebrowLine">FINALISER VOTRE COMMANDE <i></i></p><h2 id="orderModalTitle">Encore quelques <em>instants.</em></h2><p>Renseignez vos coordonnées. Vous paierez à la livraison.</p></div>
+    <form id="orderForm" novalidate>
+      <div class="modalProductLine"><img id="modalProductImage" src="" alt=""><div><strong id="modalProductName"></strong><span id="modalProductPrice"></span></div><div class="modalQuantity"><button type="button" id="modalQtyMinus" aria-label="Diminuer">−</button><output id="modalQty">1</output><button type="button" id="modalQtyPlus" aria-label="Augmenter">+</button></div></div>
+      <div class="orderFields">
+        <label>Nom complet *<input name="fullName" autocomplete="name" required placeholder="Votre nom et prénom"></label>
+        <label>Téléphone *<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="06 00 00 00 00"></label>
+        <label>Ville *<select name="city" id="orderCity" required><option value="">Choisissez votre ville</option></select></label>
+        <label>Adresse détaillée *<input name="address" autocomplete="street-address" required placeholder="Quartier, rue, numéro…"></label>
+        <label class="fieldFull">Précision (facultatif)<textarea name="note" rows="2" placeholder="Une information utile pour votre livraison…"></textarea></label>
+      </div>
+      <div class="orderCostSummary"><div><span>Produits</span><strong id="modalSubtotal">0 DH</strong></div><div><span>Livraison</span><strong id="modalShipping">Choisissez une ville</strong></div><div class="orderGrandTotal"><span>Total estimé</span><strong id="modalTotal">0 DH</strong></div></div>
+      <p class="orderError" id="orderError" role="alert" aria-live="polite"></p>
+      <button class="htPrimaryButton orderSubmit" id="orderSubmit" type="submit"><span>Confirmer ma commande</span><b>↗</b></button>
+      <p class="orderLegal">Paiement à la livraison · Votre commande est enregistrée de manière sécurisée.</p>
     </form>
   </section>
+</div>
 
-  <section class="descriptionSection" id="descriptionSection"><div class="descriptionLabel"><p class="productEyebrow"><span></span> EN SAVOIR PLUS</p><h2>Chaque détail<br><i>compte.</i></h2></div><div class="descriptionBody"><h3 id="descriptionTitle">À propos du produit</h3><p id="productDescription">Découvrez un accessoire sélectionné pour son utilité, son design et sa simplicité au quotidien.</p><div class="descriptionRule"><span>HT / PRODUCT NOTES</span><span>01 — 04</span></div><div class="descriptionPills"><span>Design soigné</span><span>Usage quotidien</span><span>Sélection ATELIER</span></div></div></section>
-
-  <section class="relatedSection"><div class="relatedHeading"><div><p class="productEyebrow"><span></span> POUR COMPLÉTER VOTRE SETUP</p><h2>Vous aimerez <i>aussi.</i></h2></div><a id="relatedCategoryLink" href="category.html?view=all">Voir cette catégorie <b><span class="ht-arrow" aria-hidden="true"></span></b></a></div><div class="relatedGrid" id="relatedGrid"></div></section>
-</main>
-<footer class="siteFooter productFooter"><div class="footerMain"><div class="footerBrand"><a class="logo" href="index.html#top"><img src="highend-tech-horizontal.png" alt="HIGHEND TECH" width="220" height="67"></a><h2>La technologie,<br><i>avec distinction.</i></h2><p>Des accessoires utiles, un style affirmé et une expérience d'achat pensée pour vous.</p><a class="footerWhatsApp" href="https://wa.me/212600000000" target="_blank" rel="noopener">Parlons sur WhatsApp <b><span class="ht-arrow" aria-hidden="true"></span></b></a></div><div class="footerColumn"><small>EXPLORER</small><a href="index.html#catalogue">Best sellers</a><a href="index.html#newArrivals">Nouveautés</a><a href="index.html#offers">Promotions</a><a href="index.html#packs">Nos packs</a><div id="footerCategoryLinks" class="footerCategoryLinks"></div><a href="category.html?view=all">Toutes les catégories</a></div><div class="footerColumn"><small>INFORMATIONS</small><a href="index.html#faq">Questions fréquentes</a><a href="index.html#shipping">Livraison & paiement</a><a href="#orderSection">Passer commande</a><a href="index.html#faq">Contact & assistance</a></div><div class="footerContact"><small>RESTONS CONNECTÉS</small><p>Une question ? Un conseil ?<br>Notre équipe est à votre écoute.</p><a href="https://wa.me/212600000000" target="_blank" rel="noopener">+212 600 000 000 <span class="ht-arrow" aria-hidden="true"></span></a><span>MAROC · EN LIGNE</span></div></div><div class="footerBottom"><span>© 2026 HIGHEND TECH. TOUS DROITS RÉSERVÉS.</span><span>IMAGINÉ AVEC SOIN AU MAROC <b>·</b></span><a href="#top">RETOUR EN HAUT ↑</a></div></footer>
+<dialog class="productLightbox" id="productLightbox" aria-label="Agrandissement de la photo du produit"><button type="button" id="lightboxClose" aria-label="Fermer">×</button><button type="button" id="lightboxPrev" aria-label="Image précédente">‹</button><img id="lightboxImage" src="" alt=""><button type="button" id="lightboxNext" aria-label="Image suivante">›</button><p id="lightboxCaption"></p></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="supabase-client.js"></script>
-<script src="category-nav.js"></script>
-<script src="product-page.js"></script>
-<script src="lovable-motion.js"></script><script src="ht-icons.js"></script>
+<script src="supabase-client.js"></script><script src="category-nav.js"></script><script src="product-page.js"></script><script src="lovable-motion.js"></script><script src="ht-icons.js"></script>
 </body></html>
