@@ -34,6 +34,8 @@
     images=(product.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(a.sort_order)-Number(b.sort_order)).map(x=>({url:x.image_url,alt:x.alt_text||product.name}));
     if(!images.length && (product.image||fallback.image)) images=[{url:product.image||fallback.image,alt:product.name}];
     if(!images.length) images=[{url:"",alt:product.name}];
+    const videoUrl=String(product.specifications.video_url||"").trim();
+    if(videoUrl && /^https?:\/\//i.test(videoUrl) && /\.(mp4|webm)(?:[?#].*)?$/i.test(videoUrl)) images.push({type:"video",url:videoUrl,alt:product.name+" — vidéo"});
     loading.hidden=true;content.hidden=false;
     document.title=(product.seo_title||product.name)+" — HIGHEND TECH";
     const meta=$('meta[name="description"]');if(meta)meta.content=product.seo_description||product.short_description||product.description||"Découvrez ce produit HIGHEND TECH.";
@@ -52,6 +54,7 @@
     setText("#productAvailability",available?"En stock — prêt à être commandé":"Rupture de stock");
     $("#buyNow").disabled=!available;
     const badges=[];
+    if(product.specifications.badge_label)badges.push([product.specifications.badge_label,""]);
     if(product.is_new_arrival)badges.push(["NOUVEAUTÉ","new"]);
     if(product.is_best_seller)badges.push(["BEST SELLER",""]);
     if(product.compare_at_price>product.price)badges.push(["OFFRE SPÉCIALE","sale"]);
@@ -62,6 +65,8 @@
     $("#productHighlights").innerHTML=(features.length?features:defaultFeatures).slice(0,4).map((x,i)=>'<div class="productHighlight"><i>'+(i+1).toString().padStart(2,"0")+"</i><span>"+esc(x)+"</span></div>").join("");
     const variants=Array.isArray(product.specifications.variants)?product.specifications.variants:[];
     if(variants.length){$("#variantBlock").hidden=false;$("#variantOptions").innerHTML=variants.map((v,i)=>'<button class="variantOption" type="button" data-variant="'+esc(v)+'">'+esc(v)+"</button>").join("");$("#variantOptions").addEventListener("click",e=>{const b=e.target.closest("[data-variant]");if(!b)return;selectedVariant=b.dataset.variant;$("#variantOptions").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));setText("#variantSelected",selectedVariant);});}
+    const faqRows=Array.isArray(product.specifications.faq)?product.specifications.faq.filter(x=>x&&x.question&&x.answer):[];
+    if(faqRows.length){$("#faqTab").hidden=false;$("#productFaq").innerHTML=faqRows.map(x=>'<details class="faqItem"><summary>'+esc(x.question)+'<span>＋</span></summary><p>'+esc(x.answer)+'</p></details>').join("");}
     const specRows=Array.isArray(product.specifications.details)?product.specifications.details:[];
     const compatibility=Array.isArray(product.compatibility)?product.compatibility:[];
     const rows=[...specRows.filter(x=>x&&x.label&&x.value),...(product.brand?[{label:"Marque",value:product.brand}]:[]),...(product.sku?[{label:"Référence",value:product.sku}]:[]),...(compatibility.length?[{label:"Compatibilité",value:compatibility.join(", ")}]:[])];
@@ -70,14 +75,16 @@
     const mainImage=$("#productImage"),thumbs=$("#galleryThumbs");
     function displayImage(index){
       activeImage=(index+images.length)%images.length;
-      const item=images[activeImage];mainImage.src=item.url;mainImage.alt=item.alt||product.name;
+      const item=images[activeImage],video=$("#productVideo");
+      if(item.type==="video"){mainImage.hidden=true;video.hidden=false;if(video.src!==item.url){video.pause();video.src=item.url;video.load();}}
+      else{video.pause();video.removeAttribute("src");video.load();video.hidden=true;mainImage.hidden=false;mainImage.src=item.url;mainImage.alt=item.alt||product.name;}
       $("#galleryCounter").textContent=String(activeImage+1).padStart(2,"0")+" / "+String(images.length).padStart(2,"0");
       $("#galleryProgress").style.transform="scaleX("+(activeImage+1)/images.length+")";
       thumbs.querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("active",i===activeImage);b.setAttribute("aria-pressed",String(i===activeImage));});
-      $("#lightboxImage").src=item.url;$("#lightboxImage").alt=item.alt||product.name;setText("#lightboxCaption",product.name+" · "+(activeImage+1)+" / "+images.length);
+      if(item.type!=="video"){$("#lightboxImage").src=item.url;$("#lightboxImage").alt=item.alt||product.name;}setText("#lightboxCaption",product.name+" · "+(activeImage+1)+" / "+images.length);
       $("#galleryPrev").hidden=$("#galleryNext").hidden=images.length<2;
     }
-    thumbs.innerHTML=images.map((item,i)=>'<button type="button" class="galleryThumb '+(i===0?"active":"")+'" data-image-index="'+i+'" aria-label="Afficher la photo '+(i+1)+'"><img src="'+esc(item.url)+'" alt="" loading="lazy"></button>').join("");
+    thumbs.innerHTML=images.map((item,i)=>{if(item.type==="video")return '<button type="button" class="galleryThumb galleryVideoThumb" data-image-index="'+i+'" aria-label="Lire la vidéo">▶<small>VIDÉO</small></button>';return '<button type="button" class="galleryThumb '+(i===0?"active":"")+'" data-image-index="'+i+'" aria-label="Afficher la photo '+(i+1)+'"><img src="'+esc(item.url)+'" alt="" loading="lazy"></button>';}).join("");
     thumbs.addEventListener("click",e=>{const b=e.target.closest("[data-image-index]");if(b)displayImage(Number(b.dataset.imageIndex));});
     $("#galleryPrev").addEventListener("click",()=>displayImage(activeImage-1));$("#galleryNext").addEventListener("click",()=>displayImage(activeImage+1));
     displayImage(0);
@@ -87,10 +94,11 @@
     $("#productGallery").addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=$("#productGallery").getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;mainImage.style.transform="rotateX("+(-y*5)+"deg) rotateY("+(x*7)+"deg) scale(1.035)";});
     $("#productGallery").addEventListener("pointerleave",()=>{mainImage.style.transform="";});
     const lightbox=$("#productLightbox");
-    $("#galleryOpen").addEventListener("click",()=>{if(!images[activeImage].url)return;lightbox.showModal();});
-    $("#lightboxClose").addEventListener("click",()=>lightbox.close());$("#lightboxPrev").addEventListener("click",()=>displayImage(activeImage-1));$("#lightboxNext").addEventListener("click",()=>displayImage(activeImage+1));
+    $("#galleryOpen").addEventListener("click",()=>{if(images[activeImage].type==="video"){const v=$("#productVideo");v.play().catch(()=>{});return;}if(!images[activeImage].url)return;lightbox.showModal();});
+    const moveLightbox=direction=>{let next=activeImage;for(let i=0;i<images.length;i++){next=(next+direction+images.length)%images.length;if(images[next].type!=="video"){displayImage(next);return;}}};
+    $("#lightboxClose").addEventListener("click",()=>lightbox.close());$("#lightboxPrev").addEventListener("click",()=>moveLightbox(-1));$("#lightboxNext").addEventListener("click",()=>moveLightbox(1));
     lightbox.addEventListener("click",e=>{if(e.target===lightbox)lightbox.close();});
-    document.addEventListener("keydown",e=>{if(!lightbox.open)return;if(e.key==="ArrowLeft")displayImage(activeImage-1);if(e.key==="ArrowRight")displayImage(activeImage+1);});
+    document.addEventListener("keydown",e=>{if(!lightbox.open)return;if(e.key==="ArrowLeft")moveLightbox(-1);if(e.key==="ArrowRight")moveLightbox(1);});
     // WhatsApp details are read from store settings; no placeholder number is exposed.
     if(db){
       const {data:settings}=await db.from("store_settings").select("default_shipping_fee,whatsapp_phone,support_phone").eq("id",1).maybeSingle();
