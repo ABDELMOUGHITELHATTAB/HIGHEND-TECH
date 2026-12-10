@@ -7,7 +7,7 @@
   const productId = params.get("product_id");
   const cities = ["Agadir","Al Hoceïma","Azrou","Beni Mellal","Berkane","Berrechid","Casablanca","Chefchaouen","Dakhla","El Jadida","Errachidia","Essaouira","Fès","Fnideq","Guelmim","Ifrane","Kenitra","Khémisset","Khouribga","Ksar El Kebir","Laâyoune","Larache","Marrakech","Meknès","Mohammedia","Nador","Ouarzazate","Oujda","Rabat","Safi","Salé","Sefrou","Settat","Sidi Kacem","Sidi Slimane","Tanger","Taourirt","Taroudant","Taza","Témara","Tétouan"];
   const fallback = {name:params.get("name")||"Produit HIGHEND TECH",price:Number(params.get("price")||0),image:params.get("image")||"",description:params.get("description")||"",category:params.get("category")||""};
-  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, shippingRates=new Map(), storePhone="";
+  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, shippingRates=new Map(), storePhone="", currentShippingFee=null;
   const loading=$("#productLoading"), content=$("#productContent"), unavailable=$("#productUnavailable");
   const safe = value => String(value??"");
   const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=safe(value);};
@@ -33,9 +33,9 @@
     product.specifications=normaliseSpecifications(product.specifications);
     images=(product.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(a.sort_order)-Number(b.sort_order)).map(x=>({url:x.image_url,alt:x.alt_text||product.name}));
     if(!images.length && (product.image||fallback.image)) images=[{url:product.image||fallback.image,alt:product.name}];
-    if(!images.length) images=[{url:"",alt:product.name}];
     const videoUrl=String(product.specifications.video_url||"").trim();
     if(videoUrl && /^https?:\/\//i.test(videoUrl) && /\.(mp4|webm)(?:[?#].*)?$/i.test(videoUrl)) images.push({type:"video",url:videoUrl,alt:product.name+" — vidéo"});
+    if(!images.length) images=[{url:"",alt:product.name}];
     loading.hidden=true;content.hidden=false;
     document.title=(product.seo_title||product.name)+" — HIGHEND TECH";
     const meta=$('meta[name="description"]');if(meta)meta.content=product.seo_description||product.short_description||product.description||"Découvrez ce produit HIGHEND TECH.";
@@ -120,8 +120,8 @@
     const cityList=[...new Set([...cities,...Array.from(shippingRates.keys()).map(x=>x.replace(/\b\p{L}/gu,c=>c.toLocaleUpperCase("fr")))])].sort((a,b)=>a.localeCompare(b,"fr"));
     citySelect.innerHTML='<option value="">Choisissez votre ville</option>'+cityList.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
     function updateOrderTotal(){
-      const subtotal=product.price*quantity,city=citySelect.value,fee=city?(shippingRates.get(city.toLocaleLowerCase("fr"))??shippingDefault):null;
-      setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Choisissez une ville":fee===0?"À confirmer":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",quantity);
+      const subtotal=product.price*quantity,city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(shippingDefault>0?shippingDefault:null));
+      currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",quantity);
     }
     function openOrder(){
       if(!Number(product.stock_quantity||0)){return;}
@@ -138,6 +138,7 @@
       e.preventDefault();error.textContent="";
       const data=new FormData(form),fullName=String(data.get("fullName")||"").trim(),rawPhone=String(data.get("phone")||"").trim(),digits=rawPhone.replace(/\D/g,""),city=String(data.get("city")||""),address=String(data.get("address")||"").trim();
       if(fullName.length<3||!/^(0[67]\d{8}|[67]\d{8}|212[67]\d{8})$/.test(digits)||!city||address.length<6){error.textContent="Vérifiez votre nom, votre numéro marocain, votre ville et votre adresse.";return;}
+      if(currentShippingFee===null){error.textContent="Les frais de livraison ne sont pas encore configurés pour cette ville. Contactez notre équipe avant de confirmer.";return;}
       if(!product.id||!db){error.textContent="Ce lien de prévisualisation ne permet pas d'enregistrer une commande. Ouvrez le produit depuis la boutique.";return;}
       const submit=$("#orderSubmit");submit.disabled=true;submit.querySelector("span").textContent="Enregistrement en cours…";
       try{
