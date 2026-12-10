@@ -115,9 +115,17 @@ function categoryModal(c){
  '<label class="field">Ordre dans la barre<input name="nav_sort_order" type="number" step="1" value="'+Number(c?.nav_sort_order??(state.categories.length+1)*10)+'"></label>'+
  '<label class="field">Ordre dans les catégories phares<input name="featured_sort_order" type="number" step="1" value="'+Number(c?.featured_sort_order??(state.categories.length+1)*10)+'"></label>'+
  '<div class="field full category-checks"><label class="check-row"><input type="checkbox" name="is_nav_visible" '+(c?.is_nav_visible?"checked":"")+'> Afficher dans la barre sous le Header (maximum 7)</label><label class="check-row"><input type="checkbox" name="is_featured" '+(c?.is_featured?"checked":"")+'> Afficher dans « Nos catégories phares » (maximum 4)</label><label class="check-row"><input type="checkbox" name="is_active" '+(c?.is_active!==false?"checked":"")+'> Catégorie active et visible dans « Toutes les catégories »</label></div></div></form>';
- openModal(edit?"Modifier la catégorie":"Créer une catégorie",body,true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" form="categoryForm">Enregistrer la catégorie</button>');
+ openModal(edit?"Modifier la catégorie":"Créer une catégorie",body,true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" type="button" id="categorySaveButton">Enregistrer la catégorie</button>');
  const iconInput=$('#categoryForm [name="icon_name"]');
  iconInput?.addEventListener("input",()=>{$("#categoryIconPreview").textContent=iconInput.value.trim()||"category";});
+ const saveButton=$("#categorySaveButton");
+ saveButton?.addEventListener("click",async()=>{
+  const form=$("#categoryForm");
+  if(!form||!form.reportValidity())return;
+  saveButton.disabled=true;saveButton.textContent="Enregistrement…";
+  try{await saveCategory(form);}
+  catch(error){fail(error);saveButton.disabled=false;saveButton.textContent="Réessayer";}
+ });
 }
 async function saveCategory(form){
  const f=new FormData(form),id=String(f.get("id")||"")||crypto.randomUUID(),name=String(f.get("name")||"").trim();
