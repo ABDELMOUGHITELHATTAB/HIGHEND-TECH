@@ -65,3 +65,16 @@ body.dark{--aqua:#83eee8;--aqua-bg:#16383b}
 .category-icon-preview small{font-size:10px;color:var(--muted)}
 .category-checks{display:grid;gap:12px;padding:14px;border-radius:13px;background:var(--surface2)}
 @media(max-width:720px){.category-admin-guidance{display:grid}.category-admin-guidance b{white-space:normal}.cat-chip-list{max-width:160px}}
+
+/* Product image manager — HIGHEND TECH square media standard */
+.product-image-admin{padding:16px!important;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft,#f7f8fc)}
+.image-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.image-admin-heading b{font-size:13px}.image-admin-heading span{font-size:10px;color:var(--muted)}
+.image-standard-note{display:grid;gap:5px;padding:13px 15px;margin:0 0 14px;border:1px solid rgba(40,57,145,.14);border-radius:10px;background:linear-gradient(120deg,#f0f3fc,#fff)}.image-standard-note strong{font:700 9px var(--mono);letter-spacing:.12em;color:#98752b}.image-standard-note b{font:700 16px var(--display);color:#263b91}.image-standard-note small{font-size:10px;line-height:1.6;color:#75809b}
+.product-image-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.product-image-item{position:relative;min-width:0;padding:8px;border:1px solid var(--line);border-radius:11px;background:#fff;display:grid;grid-template-columns:24px 1fr 25px;grid-template-rows:100px auto;gap:6px;align-items:center;cursor:grab}
+.product-image-item.dragging{opacity:.4}.product-image-item.drag-over{border-color:#3855bd;box-shadow:0 0 0 3px rgba(56,85,189,.1)}
+.product-image-item img{grid-column:1/-1;width:100%;height:100px;object-fit:contain;border-radius:7px;background:#f5f7fb}
+.image-drag-handle{grid-column:1;grid-row:2;color:#7c86a0;font-size:19px;text-align:center;cursor:grab}.image-order{grid-column:2;grid-row:2;font-size:8px;font-weight:800;letter-spacing:.07em;color:#7c86a0}.image-file-name{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#75809b}.image-remove{grid-column:3;grid-row:2;width:24px;height:24px;border:0;border-radius:50%;background:#fcebed;color:#c34f5b;font-size:17px;cursor:pointer}
+.image-empty{grid-column:1/-1;padding:20px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:11px}
+#addProductImageUrls{margin-top:7px}
+@media(max-width:620px){.product-image-list{grid-template-columns:repeat(2,minmax(0,1fr))}.image-admin-heading{align-items:flex-start;flex-direction:column}}
