@@ -102,7 +102,7 @@
     }
     // Real related products only; no invented demo cards.
     if(db&&product.id){
-      const {data:related}=await db.from("products").select("id,name,price,compare_at_price,short_description,product_images(image_url,sort_order,is_primary),categories(name,slug)").eq("status","active").gt("stock_quantity",0).neq("id",product.id).order("created_at",{ascending:false}).limit(12);
+      const {data:related}=await db.from("products").select("id,name,price,compare_at_price,short_description,category_id,product_images(image_url,sort_order,is_primary),categories(name,slug)").eq("status","active").gt("stock_quantity",0).neq("id",product.id).order("created_at",{ascending:false}).limit(12);
       const categoryId=product.category_id;const picks=(related||[]).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId)).slice(0,4);
       if(picks.length){$("#relatedSection").hidden=false;$("#relatedGrid").innerHTML=picks.map(p=>{const im=(p.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="relatedCard" href="'+productLink(p)+'"><div class="relatedCardMedia"><img src="'+esc(im)+'" alt="'+esc(p.name)+'" loading="lazy"></div><small>'+esc(p.categories?.name||"HIGHEND TECH")+"</small><h3>"+esc(p.name)+"</h3><strong>"+money(p.price)+"<span>↗</span></strong></a>";}).join("");}
     }
