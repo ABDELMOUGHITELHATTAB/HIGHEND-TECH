@@ -1,225 +1,152 @@
+// HIGHEND TECH — Product page V24
 (async () => {
-  const WHATSAPP_NUMBER = "212600000000"; // À remplacer par le numéro WhatsApp Business réel avant publication.
-  const params = new URLSearchParams(window.location.search);
-  const defaults = {
-    name: "AirPods Pro 2", price: "349",
-    image: "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=1000&q=90",
-    category: "audio",
-    description: "Un son immersif, une réduction de bruit remarquable et un confort pensé pour vous accompagner partout."
-  };
-  let product = {
-    name: (params.get("name") || defaults.name).slice(0, 100),
-    price: Number(params.get("price") || defaults.price),
-    image: params.get("image") || defaults.image,
-    category: params.get("category") || defaults.category,
-    description: (params.get("description") || defaults.description).slice(0, 500)
-  };
+  "use strict";
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const money = value => new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(Number(value||0))+" DH";
+  const params = new URLSearchParams(location.search);
   const productId = params.get("product_id");
-  if (productId && window.HT_SUPABASE) {
-    const {data:dbProduct,error:dbError}=await window.HT_SUPABASE.from("products").select("id,name,price,short_description,description,status,categories(name,slug),product_images(image_url,sort_order,is_primary)").eq("id",productId).eq("status","active").maybeSingle();
-    if (dbError) console.error("[HIGHEND TECH] Product lookup:",dbError.message);
-    if (dbProduct) {
-      const images=(dbProduct.product_images||[]).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order);
-      const catSlug=dbProduct.categories?.slug||"gadgets";
-      product={id:dbProduct.id,name:dbProduct.name,price:Number(dbProduct.price),image:images[0]?.image_url||defaults.image,images:images.map(x=>x.image_url),category:catSlug,categoryName:dbProduct.categories?.name||"",description:dbProduct.short_description||dbProduct.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH."};
-    } else { document.querySelector(".orderSection")?.insertAdjacentHTML("afterbegin",'<p class="formNotice">Ce produit n’est plus disponible. Retournez au catalogue pour choisir un autre article.</p>'); }
-  }
-  if (!Number.isFinite(product.price) || product.price < 0) product.price = Number(defaults.price);
-  const money = value => `${Number(value || 0).toLocaleString("fr-FR")} DH`;
-  const safeText = value => String(value ?? "");
-  const categoryNames = {audio:"AUDIO · SANS FIL", protection:"PROTECTION · DESIGN", charge:"ÉNERGIE · CHARGE", gadgets:"GADGETS · ACCESSOIRES"};
-  const categoryDetails = {
-    audio:["Une expérience audio agréable","Format pratique au quotidien","Un accessoire facile à emporter"],
-    protection:["Pensé pour accompagner votre téléphone","Design discret et fonctionnel","Usage quotidien"],
-    charge:["Une solution pratique pour vos appareils","Format adapté à votre quotidien","Utilisation simple"],
-    gadgets:["Un accessoire utile au quotidien","Design fonctionnel","Facile à intégrer à votre setup"]
-  };
-  const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-  setText("productName", product.name); setText("crumbName", product.name);
-  const crumbCategory=document.getElementById("crumbCategory");
-  if(crumbCategory){crumbCategory.textContent=product.categoryName||categoryNames[product.category]||"Catégorie";crumbCategory.href=product.id?"category.html?slug="+encodeURIComponent(product.category||""):"category.html?view=all";}
-  const relatedCategoryLink=document.getElementById("relatedCategoryLink");if(relatedCategoryLink)relatedCategoryLink.href=product.id?"category.html?slug="+encodeURIComponent(product.category||""):"category.html?view=all";
-  setText("productShort", product.description); setText("productPrice", money(product.price));
-  setText("formProductName", product.name); setText("formProductPrice", money(product.price));
-  setText("productCategory", product.categoryName || categoryNames[product.category] || "ACCESSOIRE · SÉLECTION HIGHEND");
-  setText("descriptionTitle", `Découvrez ${product.name}`);
-  setText("productDescription", `${product.description} Chez HIGHEND TECH, nous privilégions les accessoires qui associent utilité, simplicité et design. Pour toute question sur la compatibilité ou les caractéristiques précises, contactez notre équipe avant de confirmer votre commande.`);
-  document.title = `${product.name} — HIGHEND TECH`;
-  const image = document.getElementById("productImage"); image.src = product.image; image.alt = product.name;
-  const highlights = document.getElementById("productHighlights");
-  (categoryDetails[product.category] || categoryDetails.gadgets).forEach(item => {
-    const line = document.createElement("span"); line.innerHTML = `<b class="ht-check" aria-hidden="true"></b><span>${item}</span>`; highlights.appendChild(line);
-  });
-
-  let quantity = 1;
-  const quantityInput = document.getElementById("quantity");
-  const quantityOutput = document.getElementById("qtyValue");
-  function updateQuantity(next) {
-    quantity = Math.max(1, Math.min(99, next));
-    quantityInput.value = String(quantity); quantityOutput.textContent = String(quantity);
-    setText("orderTotal", money(product.price * quantity));
-  }
-  document.getElementById("qtyMinus").addEventListener("click", () => updateQuantity(quantity - 1));
-  document.getElementById("qtyPlus").addEventListener("click", () => updateQuantity(quantity + 1));
-  updateQuantity(1);
-
-  const related = [
-    {name:"Studio Buds",price:249,category:"audio",description:"Un son immersif. Une liberté totale.",image:"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=85"},
-    {name:"Minimal Case",price:99,category:"protection",description:"Une protection discrète, un style affirmé.",image:"https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=700&q=85"},
-    {name:"Compact 30W",price:179,category:"charge",description:"La puissance, sans l'encombrement.",image:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=700&q=85"},
-    {name:"Flex Desk",price:129,category:"gadgets",description:"Votre espace, mieux organisé.",image:"https://images.unsplash.com/photo-1523206489230-c012c64b2b48?auto=format&fit=crop&w=700&q=85"},
-    {name:"Power Bank Slim",price:229,category:"charge",description:"Votre énergie, partout avec vous.",image:"https://images.unsplash.com/photo-1609592424845-6d7f8b6f5b4a?auto=format&fit=crop&w=700&q=85"},
-    {name:"Stand Flex",price:119,category:"gadgets",description:"Le bon angle, à chaque instant.",image:"https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=700&q=85"},
-    {name:"Sound Mini",price:199,category:"audio",description:"Un son qui vous accompagne.",image:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=85"},
-    {name:"Clear Shield",price:69,category:"protection",description:"Une protection simple et efficace.",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85"}
-  ];
-  const picks = related.filter(item => item.name.toLowerCase() !== product.name.toLowerCase()).sort((a,b) => Number(b.category === product.category) - Number(a.category === product.category) || a.price - b.price).slice(0,4);
-  const makeUrl = item => `product.html?${new URLSearchParams({name:item.name,price:String(item.price),image:item.image,category:item.category,description:item.description})}`;
-  const grid = document.getElementById("relatedGrid");
-  picks.forEach(item => {
-    const a = document.createElement("a"); a.className = "relatedCard"; a.href = makeUrl(item);
-    const media = document.createElement("div"); media.className = "relatedMedia";
-    const img = document.createElement("img"); img.src = item.image; img.alt = item.name; img.loading = "lazy";
-    media.appendChild(img);
-    const small = document.createElement("small"); small.textContent = categoryNames[item.category] || "SÉLECTION HIGHEND";
-    const h = document.createElement("h3"); h.textContent = item.name;
-    const strong = document.createElement("strong"); strong.textContent = money(item.price);
-    const arrow = document.createElement("span"); arrow.innerHTML = '<span class="ht-arrow" aria-hidden="true"></span>'; strong.appendChild(arrow);
-    a.append(media,small,h,strong); grid.appendChild(a);
-  });
-
-  const form = document.getElementById("directOrderForm");
-  const notice = document.getElementById("formNotice");
-  function error(field, message) {
-    const wrap = field.closest(".field"); if (!wrap) return;
-    wrap.classList.toggle("invalid", Boolean(message));
-    const errorEl = wrap.querySelector(".fieldError"); if (errorEl) errorEl.textContent = message || "";
-  }
-  form.querySelectorAll("input,textarea").forEach(field => field.addEventListener("input", () => error(field, "")));
-  form.addEventListener("submit", async event => {
-    event.preventDefault(); notice.textContent = "";
-    const data = new FormData(form);
-    const fullName = String(data.get("fullName") || "").trim();
-    const rawPhone = String(data.get("phone") || "").trim();
-    const digits = rawPhone.replace(/\D/g, "");
-    const validPhone = /^(0[67]\d{8}|[67]\d{8}|212[67]\d{8})$/.test(digits);
-    const city = String(data.get("city") || "").trim();
-    const address = String(data.get("address") || "").trim();
-    let valid = true;
-    const fields = [...form.querySelectorAll(".field")];
-    fields.forEach(wrap => {
-      const field = wrap.querySelector("input,textarea"); let message = "";
-      if (field.name === "note") return;
-      if (!String(field.value || "").trim()) message = "Ce champ est obligatoire.";
-      else if (field.name === "fullName" && fullName.length < 3) message = "Veuillez saisir votre nom complet.";
-      else if (field.name === "phone" && !validPhone) message = "Entrez un numéro marocain valide (06/07…).";
-      else if (field.name === "address" && address.length < 6) message = "Ajoutez une adresse plus précise.";
-      error(field, message); if (message) valid = false;
-    });
-    if (!valid) { notice.textContent = "Vérifiez les informations signalées avant de continuer."; form.querySelector(".field.invalid input, .field.invalid textarea")?.focus(); return; }
-    const phone = digits.startsWith("0") ? `+212 ${digits.slice(1)}` : digits.startsWith("212") ? `+${digits}` : `+212 ${digits}`;
-    if (product.id && window.HT_SUPABASE) {
-      const submitButton=form.querySelector('button[type="submit"]');
-      if(submitButton){submitButton.disabled=true;submitButton.dataset.originalText=submitButton.textContent;submitButton.textContent="Envoi en cours…";}
-      try {
-        const {data:order,error:orderError}=await window.HT_SUPABASE.rpc("submit_cod_order",{
-          p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,
-          p_items:[{product_id:product.id,quantity:quantity}],p_customer_email:null,p_customer_note:String(data.get("note")||"").trim()||null
-        });
-        if(orderError) throw orderError;
-        notice.textContent="Votre commande #"+order.order_number+" a bien été enregistrée. Total : "+money(order.total)+", livraison : "+money(order.shipping_fee)+". Notre équipe vous contactera pour confirmer.";
-        notice.style.color="#15966d";form.reset();updateQuantity(1);
-      } catch(err) {
-        notice.textContent=err.message||"Impossible d’enregistrer la commande. Réessayez ou contactez-nous sur WhatsApp.";
-        notice.style.color="#d6535b";
-      } finally {if(submitButton){submitButton.disabled=false;submitButton.textContent=submitButton.dataset.originalText||"Envoyer ma commande";}}
-      return;
+  const cities = ["Agadir","Al Hoceïma","Azrou","Beni Mellal","Berkane","Berrechid","Casablanca","Chefchaouen","Dakhla","El Jadida","Errachidia","Essaouira","Fès","Fnideq","Guelmim","Ifrane","Kenitra","Khémisset","Khouribga","Ksar El Kebir","Laâyoune","Larache","Marrakech","Meknès","Mohammedia","Nador","Ouarzazate","Oujda","Rabat","Safi","Salé","Sefrou","Settat","Sidi Kacem","Sidi Slimane","Tanger","Taourirt","Taroudant","Taza","Témara","Tétouan"];
+  const fallback = {name:params.get("name")||"Produit HIGHEND TECH",price:Number(params.get("price")||0),image:params.get("image")||"",description:params.get("description")||"",category:params.get("category")||""};
+  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, shippingRates=new Map(), storePhone="";
+  const loading=$("#productLoading"), content=$("#productContent"), unavailable=$("#productUnavailable");
+  const safe = value => String(value??"");
+  const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=safe(value);};
+  const esc = value => safe(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const categoryLabel = product => product.categories?.name || product.categoryName || "SÉLECTION HIGHEND TECH";
+  function productLink(p){return "product.html?"+new URLSearchParams({product_id:p.id});}
+  function renderUnavailable(){loading.hidden=true;content.hidden=true;unavailable.hidden=false;}
+  function normaliseSpecifications(value){return value && typeof value==="object" ? value : {};}
+  try {
+    if(window.HT_SUPABASE_READY) await window.HT_SUPABASE_READY;
+    const db=window.HT_SUPABASE;
+    if(productId && db){
+      const {data,error}=await db.from("products").select("*,categories(name,slug),product_images(id,image_url,alt_text,sort_order,is_primary)").eq("id",productId).eq("status","active").maybeSingle();
+      if(error) throw error;
+      if(!data) return renderUnavailable();
+      product=data;
+    } else {
+      product={...fallback,id:null,categories:{name:fallback.category},product_images:[],stock_quantity:1,specifications:{}};
     }
-    if(product.id&&window.HT_SUPABASE){
-      const submit=form.querySelector('button[type="submit"]');
-      if(submit){submit.disabled=true;submit.dataset.oldText=submit.textContent;submit.textContent="Envoi en cours…";}
+    if(!product) return renderUnavailable();
+    product.price=Number(product.price||0);
+    product.compare_at_price=Number(product.compare_at_price||0);
+    product.specifications=normaliseSpecifications(product.specifications);
+    images=(product.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(a.sort_order)-Number(b.sort_order)).map(x=>({url:x.image_url,alt:x.alt_text||product.name}));
+    if(!images.length && (product.image||fallback.image)) images=[{url:product.image||fallback.image,alt:product.name}];
+    if(!images.length) images=[{url:"",alt:product.name}];
+    loading.hidden=true;content.hidden=false;
+    document.title=(product.seo_title||product.name)+" — HIGHEND TECH";
+    const meta=$('meta[name="description"]');if(meta)meta.content=product.seo_description||product.short_description||product.description||"Découvrez ce produit HIGHEND TECH.";
+    const og=$('meta[property="og:title"]');if(og)og.content=product.name+" — HIGHEND TECH";
+    setText("#crumbName",product.name);setText("#crumbCategory",categoryLabel(product));
+    const crumb=$("#crumbCategory");if(crumb)crumb.href=product.categories?.slug?"category.html?slug="+encodeURIComponent(product.categories.slug):"category.html?view=all";
+    setText("#productCategory",categoryLabel(product).toUpperCase());
+    setText("#productName",product.name);setText("#productShort",product.short_description||product.description||"Un accessoire soigneusement sélectionné par HIGHEND TECH.");
+    setText("#productPrice",money(product.price));setText("#descriptionTitle","À propos de "+product.name);
+    setText("#productDescription",product.description||product.short_description||"Ce produit a été sélectionné par HIGHEND TECH pour associer utilité, design et simplicité au quotidien.");
+    if(product.sku)setText("#productSku","Réf. "+product.sku);
+    const old=$("#comparePrice"),discount=$("#discountPill");
+    if(product.compare_at_price>product.price){old.hidden=false;old.textContent=money(product.compare_at_price);discount.hidden=false;discount.textContent="-"+Math.round((1-product.price/product.compare_at_price)*100)+"%";}
+    const available=Number(product.stock_quantity||0)>0;
+    $("#availabilityDot").parentElement.classList.toggle("out",!available);
+    setText("#productAvailability",available?"En stock — prêt à être commandé":"Rupture de stock");
+    $("#buyNow").disabled=!available;
+    const badges=[];
+    if(product.is_new_arrival)badges.push(["NOUVEAUTÉ","new"]);
+    if(product.is_best_seller)badges.push(["BEST SELLER",""]);
+    if(product.compare_at_price>product.price)badges.push(["OFFRE SPÉCIALE","sale"]);
+    $("#productBadges").innerHTML=badges.map(([label,cls])=>'<span class="productBadge '+cls+'">'+label+"</span>").join("");
+    $("#galleryBadges").innerHTML=badges.slice(0,2).map(([label,cls])=>'<span class="galleryBadge">'+label+"</span>").join("");
+    const features=Array.isArray(product.specifications.highlights)?product.specifications.highlights:[];
+    const defaultFeatures=["Sélection HIGHEND TECH","Commande directe et sécurisée","Paiement à la livraison"];
+    $("#productHighlights").innerHTML=(features.length?features:defaultFeatures).slice(0,4).map((x,i)=>'<div class="productHighlight"><i>'+(i+1).toString().padStart(2,"0")+"</i><span>"+esc(x)+"</span></div>").join("");
+    const variants=Array.isArray(product.specifications.variants)?product.specifications.variants:[];
+    if(variants.length){$("#variantBlock").hidden=false;$("#variantOptions").innerHTML=variants.map((v,i)=>'<button class="variantOption" type="button" data-variant="'+esc(v)+'">'+esc(v)+"</button>").join("");$("#variantOptions").addEventListener("click",e=>{const b=e.target.closest("[data-variant]");if(!b)return;selectedVariant=b.dataset.variant;$("#variantOptions").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));setText("#variantSelected",selectedVariant);});}
+    const specRows=Array.isArray(product.specifications.details)?product.specifications.details:[];
+    const compatibility=Array.isArray(product.compatibility)?product.compatibility:[];
+    const rows=[...specRows.filter(x=>x&&x.label&&x.value),...(product.brand?[{label:"Marque",value:product.brand}]:[]),...(product.sku?[{label:"Référence",value:product.sku}]:[]),...(compatibility.length?[{label:"Compatibilité",value:compatibility.join(", ")}]:[])];
+    $("#specificationsContent").innerHTML=rows.length?'<table class="specTable"><tbody>'+rows.map(x=>"<tr><th>"+esc(x.label)+"</th><td>"+esc(x.value)+"</td></tr>").join("")+"</tbody></table>":'<p class="richDescription">Les caractéristiques détaillées seront ajoutées prochainement.</p>';
+    // Gallery: consistent square source images, no crop; controls work on touch and desktop.
+    const mainImage=$("#productImage"),thumbs=$("#galleryThumbs");
+    function displayImage(index){
+      activeImage=(index+images.length)%images.length;
+      const item=images[activeImage];mainImage.src=item.url;mainImage.alt=item.alt||product.name;
+      $("#galleryCounter").textContent=String(activeImage+1).padStart(2,"0")+" / "+String(images.length).padStart(2,"0");
+      $("#galleryProgress").style.transform="scaleX("+(activeImage+1)/images.length+")";
+      thumbs.querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("active",i===activeImage);b.setAttribute("aria-pressed",String(i===activeImage));});
+      $("#lightboxImage").src=item.url;$("#lightboxImage").alt=item.alt||product.name;setText("#lightboxCaption",product.name+" · "+(activeImage+1)+" / "+images.length);
+      $("#galleryPrev").hidden=$("#galleryNext").hidden=images.length<2;
+    }
+    thumbs.innerHTML=images.map((item,i)=>'<button type="button" class="galleryThumb '+(i===0?"active":"")+'" data-image-index="'+i+'" aria-label="Afficher la photo '+(i+1)+'"><img src="'+esc(item.url)+'" alt="" loading="lazy"></button>').join("");
+    thumbs.addEventListener("click",e=>{const b=e.target.closest("[data-image-index]");if(b)displayImage(Number(b.dataset.imageIndex));});
+    $("#galleryPrev").addEventListener("click",()=>displayImage(activeImage-1));$("#galleryNext").addEventListener("click",()=>displayImage(activeImage+1));
+    displayImage(0);
+    let touchStartX=0,touchStartY=0;
+    $("#productGallery").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].clientX;touchStartY=e.changedTouches[0].clientY;},{passive:true});
+    $("#productGallery").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchStartX,dy=e.changedTouches[0].clientY-touchStartY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2)displayImage(activeImage+(dx<0?1:-1));},{passive:true});
+    $("#productGallery").addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=$("#productGallery").getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;mainImage.style.transform="rotateX("+(-y*5)+"deg) rotateY("+(x*7)+"deg) scale(1.035)";});
+    $("#productGallery").addEventListener("pointerleave",()=>{mainImage.style.transform="";});
+    const lightbox=$("#productLightbox");
+    $("#galleryOpen").addEventListener("click",()=>{if(!images[activeImage].url)return;lightbox.showModal();});
+    $("#lightboxClose").addEventListener("click",()=>lightbox.close());$("#lightboxPrev").addEventListener("click",()=>displayImage(activeImage-1));$("#lightboxNext").addEventListener("click",()=>displayImage(activeImage+1));
+    lightbox.addEventListener("click",e=>{if(e.target===lightbox)lightbox.close();});
+    document.addEventListener("keydown",e=>{if(!lightbox.open)return;if(e.key==="ArrowLeft")displayImage(activeImage-1);if(e.key==="ArrowRight")displayImage(activeImage+1);});
+    // WhatsApp details are read from store settings; no placeholder number is exposed.
+    const db=window.HT_SUPABASE;
+    if(db){
+      const {data:settings}=await db.from("store_settings").select("default_shipping_fee,whatsapp_phone,support_phone").eq("id",1).maybeSingle();
+      if(settings){shippingDefault=Number(settings.default_shipping_fee||0);storePhone=String(settings.whatsapp_phone||settings.support_phone||"").replace(/\D/g,"");}
+      if(storePhone){for(const id of ["headerWhatsApp","productWhatsApp","footerWhatsApp"]){const el=$("#"+id);if(el){el.href="https://wa.me/"+storePhone+(id==="productWhatsApp"?"?text="+encodeURIComponent("Bonjour HIGHEND TECH, j'ai une question concernant : "+product.name):"");el.hidden=false;}}setText("#footerPhone",settings?.support_phone||("+"+storePhone));$("#footerPhone").href="https://wa.me/"+storePhone;}
+      const {data:rates,error:ratesError}=await db.from("shipping_rates").select("city,fee").eq("is_active",true).order("city");
+      if(!ratesError)(rates||[]).forEach(r=>shippingRates.set(String(r.city).trim().toLocaleLowerCase("fr"),Number(r.fee)));
+    }
+    // Real related products only; no invented demo cards.
+    if(db&&product.id){
+      const {data:related}=await db.from("products").select("id,name,price,compare_at_price,short_description,product_images(image_url,sort_order,is_primary),categories(name,slug)").eq("status","active").gt("stock_quantity",0).neq("id",product.id).order("created_at",{ascending:false}).limit(12);
+      const categoryId=product.category_id;const picks=(related||[]).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId)).slice(0,4);
+      if(picks.length){$("#relatedSection").hidden=false;$("#relatedGrid").innerHTML=picks.map(p=>{const im=(p.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="relatedCard" href="'+productLink(p)+'"><div class="relatedCardMedia"><img src="'+esc(im)+'" alt="'+esc(p.name)+'" loading="lazy"></div><small>'+esc(p.categories?.name||"HIGHEND TECH")+"</small><h3>"+esc(p.name)+"</h3><strong>"+money(p.price)+"<span>↗</span></strong></a>";}).join("");}
+    }
+    const sticky=document.createElement("aside");sticky.className="productStickyBar";sticky.innerHTML='<div class="stickyPrice"><small>'+esc(product.name)+'</small><strong>'+money(product.price)+'</strong></div><button class="htPrimaryButton" type="button"><span>Acheter maintenant</span><b>↗</b></button>';document.body.appendChild(sticky);
+    sticky.querySelector("button").addEventListener("click",()=>openOrder());
+    const buyObserver=new IntersectionObserver(entries=>sticky.classList.toggle("visible",!entries[0].isIntersecting),{threshold:.2});buyObserver.observe($("#buyNow"));
+    const modal=$("#orderModal"),form=$("#orderForm"),citySelect=$("#orderCity"),error=$("#orderError");
+    const cityList=[...new Set([...cities,...Array.from(shippingRates.keys()).map(x=>x.replace(/\b\p{L}/gu,c=>c.toLocaleUpperCase("fr")))])].sort((a,b)=>a.localeCompare(b,"fr"));
+    citySelect.innerHTML='<option value="">Choisissez votre ville</option>'+cityList.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
+    function updateOrderTotal(){
+      const subtotal=product.price*quantity,city=citySelect.value,fee=city?(shippingRates.get(city.toLocaleLowerCase("fr"))??shippingDefault):null;
+      setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Choisissez une ville":fee===0?"À confirmer":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",quantity);
+    }
+    function openOrder(){
+      if(!Number(product.stock_quantity||0)){return;}
+      if(variants.length&&!selectedVariant){$("#variantBlock").scrollIntoView({behavior:"smooth",block:"center"});$("#variantOptions").classList.add("needsChoice");setTimeout(()=>$("#variantOptions").classList.remove("needsChoice"),1200);return;}
+      setText("#modalProductName",product.name+(selectedVariant?" · "+selectedVariant:""));setText("#modalProductPrice",money(product.price));$("#modalProductImage").src=images[0]?.url||"";
+      error.textContent="";form.reset();quantity=1;citySelect.value="";updateOrderTotal();modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("orderOpen");setTimeout(()=>form.elements.fullName.focus(),80);
+    }
+    function closeOrder(){modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.classList.remove("orderOpen");}
+    $("#buyNow").addEventListener("click",openOrder);modal.querySelectorAll("[data-close-order]").forEach(el=>el.addEventListener("click",closeOrder));
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeOrder();});
+    $("#modalQtyMinus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);updateOrderTotal();});$("#modalQtyPlus").addEventListener("click",()=>{quantity=Math.min(50,quantity+1);updateOrderTotal();});
+    citySelect.addEventListener("change",updateOrderTotal);
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();error.textContent="";
+      const data=new FormData(form),fullName=String(data.get("fullName")||"").trim(),rawPhone=String(data.get("phone")||"").trim(),digits=rawPhone.replace(/\D/g,""),city=String(data.get("city")||""),address=String(data.get("address")||"").trim();
+      if(fullName.length<3||!/^(0[67]\d{8}|[67]\d{8}|212[67]\d{8})$/.test(digits)||!city||address.length<6){error.textContent="Vérifiez votre nom, votre numéro marocain, votre ville et votre adresse.";return;}
+      if(!product.id||!db){error.textContent="Ce lien de prévisualisation ne permet pas d'enregistrer une commande. Ouvrez le produit depuis la boutique.";return;}
+      const submit=$("#orderSubmit");submit.disabled=true;submit.querySelector("span").textContent="Enregistrement en cours…";
       try{
-        const {data:order,error:orderError}=await window.HT_SUPABASE.rpc("submit_cod_order",{
-          p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,
-          p_items:[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:String(data.get("note")||"").trim()||null
-        });
+        const phone=digits.startsWith("0")?"+212"+digits.slice(1):digits.startsWith("212")?"+"+digits:"+212"+digits;
+        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:[selectedVariant?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null});
         if(orderError)throw orderError;
-        notice.textContent="Commande #"+order.order_number+" enregistrée. Total : "+money(order.total)+" (livraison : "+money(order.shipping_fee)+"). Notre équipe vous contactera pour confirmer.";
-        notice.style.color="#15966d";form.reset();updateQuantity(1);
-      }catch(err){notice.textContent=err.message||"Impossible d’enregistrer la commande. Réessayez ou contactez-nous sur WhatsApp.";notice.style.color="#d6535b";}
-      finally{if(submit){submit.disabled=false;submit.textContent=submit.dataset.oldText||"Envoyer ma commande";}}
-      return;
-    }
-    const total = product.price * quantity;
-    const note = String(data.get("note") || "").trim();
-    const message = [
-      "Salam, je souhaite commander ce produit sur HIGHEND TECH :", "",
-      `Produit : ${product.name}`, `Prix unitaire : ${money(product.price)}`, `Quantité : ${quantity}`, `Total produits : ${money(total)}`, "Livraison : à confirmer avec votre équipe", "",
-      `Nom complet : ${fullName}`, `Téléphone : ${phone}`, `Ville : ${city}`, `Adresse : ${address}`,
-      note ? `Précision : ${note}` : "", "", "Merci de me confirmer la disponibilité, les frais et le délai de livraison."
-    ].filter(Boolean).join("\n");
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    const opened = window.open(url, "_blank");
-    if (!opened) window.location.href = url;
-  });
-
-  document.getElementById("productSearchGo").addEventListener("click", () => {
-    const value = document.getElementById("productSearch").value.trim();
-    window.location.href = `index.html${value ? `?search=${encodeURIComponent(value)}` : ""}#catalogue`;
-  });
-})();
-
-
-// HIGHEND TECH signature product motion.
-(async () => {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const bar = document.createElement("div");
-  bar.className = "ht-progress";
-  document.body.appendChild(bar);
-  const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.width = `${max > 0 ? scrollY / max * 100 : 0}%`;
-  };
-  addEventListener("scroll", update, {passive:true}); update();
-
-  const targets = document.querySelectorAll(".productHero,.orderSection,.descriptionSection,.relatedSection");
-  if (!reduce && "IntersectionObserver" in window) {
-    targets.forEach((el,i) => {el.style.opacity="0";el.style.transform="translateY(35px)";el.style.filter="blur(5px)";el.style.transition=`opacity .9s ease ${i*.08}s,transform 1s cubic-bezier(.16,1,.3,1) ${i*.08}s,filter .9s ease`;});
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if(entry.isIntersecting){entry.target.style.opacity="1";entry.target.style.transform="none";entry.target.style.filter="none";observer.unobserve(entry.target);}
-    }),{threshold:.08});
-    targets.forEach(el=>observer.observe(el));
-  }
-  const gallery=document.querySelector(".productGallery");
-  const image=document.getElementById("productImage");
-  if(gallery && image && !reduce && matchMedia("(pointer:fine)").matches){
-    gallery.addEventListener("pointermove",e=>{
-      const r=gallery.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      image.style.transform=`translate3d(${x*10}px,${y*8}px,35px) rotateX(${-y*7}deg) rotateY(${x*9}deg) scale(1.035)`;
+        const result=typeof order==="string"?JSON.parse(order):order;
+        location.href="order-success.html?order="+encodeURIComponent(result.order_number||"")+"&total="+encodeURIComponent(result.total||0)+"&shipping="+encodeURIComponent(result.shipping_fee||0);
+      }catch(err){error.textContent=err.message||"Une erreur est survenue. Réessayez dans quelques instants.";}
+      finally{submit.disabled=false;submit.querySelector("span").textContent="Confirmer ma commande";}
     });
-    gallery.addEventListener("pointerleave",()=>image.style.transform="");
+    $("#productSearchGo").addEventListener("click",()=>{const q=$("#productSearch").value.trim();location.href="index.html"+(q?"?search="+encodeURIComponent(q):"")+"#catalogue";});
+    $("#productSearch").addEventListener("keydown",e=>{if(e.key==="Enter")$("#productSearchGo").click();});
+    document.querySelectorAll(".productTab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".productTab").forEach(b=>{const active=b===tab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tabPanel").forEach(panel=>{const active=panel.id==="tab-"+tab.dataset.tab;panel.hidden=!active;panel.classList.toggle("active",active);});}));
+  } catch(error) {
+    console.error("[HIGHEND TECH] Product page failed:",error);
+    renderUnavailable();
   }
-})();
-
-// V12: consistent scroll reveal for product details and order flow.
-(() => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !('IntersectionObserver' in window)) return;
-  const nodes = document.querySelectorAll('.productHero,.orderSection,.descriptionSection,.relatedSection');
-  document.documentElement.classList.add('reveal-ready');
-  const observed = [];
-  nodes.forEach((node,index) => {
-    node.dataset.reveal = '';
-    node.style.setProperty('--reveal-delay', `${index * 90}ms`);
-    observed.push(node);
-    node.querySelectorAll('.orderPanel,.orderForm,.productHighlights>span,.productTrust>div,.relatedSection .product').forEach((child,i) => {
-      child.dataset.revealChild = '';
-      child.style.setProperty('--child-delay', `${Math.min(i,5)*80}ms`);
-      observed.push(child);
-    });
-  });
-  const io = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
-  }), {threshold:.12,rootMargin:'0px 0px -7% 0px'});
-  observed.forEach(node => io.observe(node));
 })();
