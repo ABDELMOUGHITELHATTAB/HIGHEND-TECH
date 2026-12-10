@@ -101,3 +101,5 @@
 .faqItem summary::-webkit-details-marker{display:none}.faqItem summary span{color:var(--p-gold);font-size:18px}
 .faqItem[open] summary span{transform:rotate(45deg)}
 .faqItem p{margin:0;padding:0 0 15px;color:#707a94;font-size:11px;line-height:1.8}
+
+.galleryStage img[hidden],.galleryStage video[hidden]{display:none!important}
