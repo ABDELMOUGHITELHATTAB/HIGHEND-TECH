@@ -274,6 +274,7 @@ async function normalizeProductImage(file){
   const size=2048,canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
   const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Votre navigateur ne permet pas de préparer l’image.");
   ctx.fillStyle="#F7F8FC";ctx.fillRect(0,0,size,size);
+  const cover=Math.max(size/image.naturalWidth,size/image.naturalHeight);ctx.save();ctx.filter="blur(36px)";ctx.drawImage(image,(size-image.naturalWidth*cover)/2,(size-image.naturalHeight*cover)/2,image.naturalWidth*cover,image.naturalHeight*cover);ctx.restore();
   const scale=Math.min(size*.92/image.naturalWidth,size*.92/image.naturalHeight);
   const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
   ctx.drawImage(image,(size-width)/2,(size-height)/2,width,height);
