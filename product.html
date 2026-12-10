@@ -30,7 +30,7 @@
           <div class="galleryBadgeStack" id="galleryBadges"></div>
           <button class="galleryArrow galleryPrev" id="galleryPrev" type="button" aria-label="Image précédente">‹</button>
           <button class="galleryStage" id="galleryOpen" type="button" aria-label="Agrandir l'image du produit">
-            <img id="productImage" src="" alt="" fetchpriority="high">
+            <img id="productImage" src="" alt="" fetchpriority="high"><video id="productVideo" controls playsinline preload="metadata" hidden></video>
             <span class="galleryZoomHint"><span>＋</span> Agrandir</span>
           </button>
           <button class="galleryArrow galleryNext" id="galleryNext" type="button" aria-label="Image suivante">›</button>
@@ -64,11 +64,11 @@
       <div class="productTabs" role="tablist" aria-label="Informations du produit">
         <button class="productTab active" type="button" role="tab" aria-selected="true" data-tab="description">Description</button>
         <button class="productTab" type="button" role="tab" aria-selected="false" data-tab="specifications">Caractéristiques</button>
-        <button class="productTab" type="button" role="tab" aria-selected="false" data-tab="delivery">Livraison & garantie</button>
+        <button class="productTab" type="button" role="tab" aria-selected="false" data-tab="delivery">Livraison & garantie</button><button class="productTab" id="faqTab" type="button" role="tab" aria-selected="false" data-tab="faq" hidden>FAQ</button>
       </div>
       <div class="tabPanel active" id="tab-description" role="tabpanel"><h3 id="descriptionTitle">À propos du produit</h3><div id="productDescription" class="richDescription"></div></div>
       <div class="tabPanel" id="tab-specifications" role="tabpanel" hidden><div id="specificationsContent"></div></div>
-      <div class="tabPanel" id="tab-delivery" role="tabpanel" hidden><div class="deliveryInfoGrid"><article><span class="deliveryIcon">01</span><h3>Livraison au Maroc</h3><p>Les frais de livraison sont calculés selon la ville sélectionnée et confirmés avant l'expédition.</p></article><article><span class="deliveryIcon">02</span><h3>Paiement à la livraison</h3><p>Réglez votre commande à la réception, après confirmation de votre demande par notre équipe.</p></article><article><span class="deliveryIcon">03</span><h3>Besoin d'aide ?</h3><p>Notre équipe peut vous renseigner sur la compatibilité, les caractéristiques et la disponibilité.</p></article></div></div>
+      <div class="tabPanel" id="tab-faq" role="tabpanel" hidden><div id="productFaq" class="productFaq"></div></div><div class="tabPanel" id="tab-delivery" role="tabpanel" hidden><div class="deliveryInfoGrid"><article><span class="deliveryIcon">01</span><h3>Livraison au Maroc</h3><p>Les frais de livraison sont calculés selon la ville sélectionnée et confirmés avant l'expédition.</p></article><article><span class="deliveryIcon">02</span><h3>Paiement à la livraison</h3><p>Réglez votre commande à la réception, après confirmation de votre demande par notre équipe.</p></article><article><span class="deliveryIcon">03</span><h3>Besoin d'aide ?</h3><p>Notre équipe peut vous renseigner sur la compatibilité, les caractéristiques et la disponibilité.</p></article></div></div>
     </section>
 
     <section class="relatedSection" id="relatedSection" hidden><div class="relatedHeading"><div><p class="eyebrowLine">THE HIGHEND SELECTION <i></i></p><h2>À découvrir <em>également.</em></h2></div><a id="relatedCategoryLink" href="category.html?view=all">Explorer la catégorie <b>↗</b></a></div><div class="relatedGrid" id="relatedGrid"></div></section>
