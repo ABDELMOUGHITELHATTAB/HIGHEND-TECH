@@ -294,7 +294,7 @@ async function onAction(el){
  else if(a==="export-analytics")exportCSV([["Commande","Date","Client","Total","Statut"],...state.orders.map(o=>[o.order_number,o.created_at,o.customer_name,o.total,statusLabel(o.status)])],"highend-analyses");
  }catch(e){fail(e);}
 }
-document.addEventListener("click",e=>{const el=e.target.closest("[data-action],[data-page]");if(!el)return;if(el.dataset.page){navigate(el.dataset.page);return;}if(el.dataset.action==="close-modal"&&e.target.closest(".modal")&&!e.target.closest("button"))return;onAction(el);});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-action],[data-page]");if(!el)return;if(el.classList.contains("modal-backdrop")&&e.target!==el)return;if(el.dataset.page){navigate(el.dataset.page);return;}onAction(el);});
 document.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  try{
