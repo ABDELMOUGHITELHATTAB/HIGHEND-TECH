@@ -92,7 +92,6 @@
     lightbox.addEventListener("click",e=>{if(e.target===lightbox)lightbox.close();});
     document.addEventListener("keydown",e=>{if(!lightbox.open)return;if(e.key==="ArrowLeft")displayImage(activeImage-1);if(e.key==="ArrowRight")displayImage(activeImage+1);});
     // WhatsApp details are read from store settings; no placeholder number is exposed.
-    const db=window.HT_SUPABASE;
     if(db){
       const {data:settings}=await db.from("store_settings").select("default_shipping_fee,whatsapp_phone,support_phone").eq("id",1).maybeSingle();
       if(settings){shippingDefault=Number(settings.default_shipping_fee||0);storePhone=String(settings.whatsapp_phone||settings.support_phone||"").replace(/\D/g,"");}
