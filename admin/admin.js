@@ -222,27 +222,92 @@ function openModal(title,body,wide=false,foot=""){
 }
 function closeModal(){$("#modalRoot").innerHTML="";}
 function productModal(p){
- const edit=!!p, images=(p?.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url).join("\n");
- const body='<form id="productForm"><input type="hidden" name="id" value="'+(p?.id||"")+'"><div class="modal-grid"><label class="field full">Nom du produit<input name="name" required value="'+esc(p?.name||"")+'"></label><label class="field">SKU<input name="sku" value="'+esc(p?.sku||"")+'"></label><label class="field">Catégorie<select name="category_id"><option value="">Sans catégorie</option>'+state.categories.filter(c=>c.is_active||c.id===p?.category_id).map(c=>'<option value="'+c.id+'" '+(p?.category_id===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label class="field">Prix de vente (DH)<input name="price" type="number" min="0" step=".01" required value="'+(p?.price??"")+'"></label><label class="field">Coût d’achat (DH)<input name="cost_price" type="number" min="0" step=".01" value="'+(state.costs[p?.id]??"")+'"></label><label class="field">Quantité en stock<input name="stock_quantity" type="number" min="0" step="1" value="'+(p?.stock_quantity??0)+'"></label><label class="field">Seuil d’alerte<input name="low_stock_threshold" type="number" min="0" value="'+(p?.low_stock_threshold??5)+'"></label><label class="field">Statut<select name="status"><option value="draft" '+(p?.status==="draft"?"selected":"")+'>Brouillon</option><option value="active" '+(p?.status==="active"?"selected":"")+'>Actif</option><option value="archived" '+(p?.status==="archived"?"selected":"")+'>Archivé</option></select></label><label class="field full">Description courte<textarea name="short_description">'+esc(p?.short_description||"")+'</textarea></label><label class="field full">Description détaillée<textarea name="description">'+esc(p?.description||"")+'</textarea></label><label class="field full">Images produit · une URL par ligne<textarea name="images" placeholder="https://…">'+esc(images)+'</textarea></label><label class="field full">Ajouter des photos depuis votre appareil<input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><label class="field full">Variantes (une par ligne, ex. Noir | 128 Go)<textarea name="variants" placeholder="Noir | 128 Go&#10;Blanc | 256 Go">'+esc(Array.isArray(p?.specifications?.variants)?p.specifications.variants.join("\n"):"")+'</textarea></label><div class="field full" style="display:flex;gap:18px;flex-wrap:wrap"><label class="check-row"><input type="checkbox" name="is_featured" '+(p?.is_featured?"checked":"")+'> Produit à la une</label><label class="check-row"><input type="checkbox" name="is_new_arrival" '+(p?.is_new_arrival?"checked":"")+'> New Arrival</label></div></div></form>';
+ const edit=!!p,spec=p?.specifications&&typeof p.specifications==="object"?p.specifications:{};
+ const initialImages=(p?.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(a.sort_order)-Number(b.sort_order)).map(x=>({kind:"url",url:x.image_url,label:x.alt_text||"Image produit"}));
+ const details=Array.isArray(spec.details)?spec.details.map(x=>(x.label||"")+" | "+(x.value||"")).join("\n"):"";
+ const body='<form id="productForm"><input type="hidden" name="id" value="'+(p?.id||"")+'"><div class="modal-grid">'+
+ '<label class="field full">Nom du produit<input name="name" required maxlength="120" value="'+esc(p?.name||"")+'"></label>'+
+ '<label class="field">Marque<input name="brand" value="'+esc(p?.brand||"")+'" placeholder="Ex. Anker, Apple…"></label>'+
+ '<label class="field">SKU / Référence<input name="sku" value="'+esc(p?.sku||"")+'"></label>'+
+ '<label class="field">Catégorie<select name="category_id"><option value="">Sans catégorie</option>'+state.categories.filter(c=>c.is_active||c.id===p?.category_id).map(c=>'<option value="'+c.id+'" '+(p?.category_id===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label>'+
+ '<label class="field">Prix de vente (DH)<input name="price" type="number" min="0" step=".01" required value="'+(p?.price??"")+'"></label>'+
+ '<label class="field">Prix avant réduction (DH)<input name="compare_at_price" type="number" min="0" step=".01" value="'+(p?.compare_at_price??"")+'" placeholder="Facultatif"></label>'+
+ '<label class="field">Coût d’achat (DH)<input name="cost_price" type="number" min="0" step=".01" value="'+(state.costs[p?.id]??"")+'"></label>'+
+ '<label class="field">Quantité en stock<input name="stock_quantity" type="number" min="0" step="1" value="'+(p?.stock_quantity??0)+'"></label>'+
+ '<label class="field">Seuil d’alerte<input name="low_stock_threshold" type="number" min="0" value="'+(p?.low_stock_threshold??5)+'"></label>'+
+ '<label class="field">Statut<select name="status"><option value="draft" '+(p?.status==="draft"?"selected":"")+'>Brouillon</option><option value="active" '+(p?.status==="active"?"selected":"")+'>Actif</option><option value="archived" '+(p?.status==="archived"?"selected":"")+'>Archivé</option></select></label>'+
+ '<label class="field full">Description courte<textarea name="short_description" rows="2">'+esc(p?.short_description||"")+'</textarea></label>'+
+ '<label class="field full">Description détaillée<textarea name="description" rows="5">'+esc(p?.description||"")+'</textarea></label>'+
+ '<div class="field full product-image-admin"><div class="image-admin-heading"><b>Galerie produit</b><span>Ordre d’affichage · la première image sera principale</span></div><div class="image-standard-note"><strong>FORMAT OFFICIEL HIGHEND TECH</strong><b>2048 × 2048 px · ratio 1:1 · WebP</b><small>Les fichiers importés seront automatiquement centrés sur un canevas carré clair, sans étirer ni couper le produit. Taille maximale après optimisation : 5 Mo.</small></div><label class="field">Ajouter des photos depuis votre appareil<input id="productImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><div id="productImageList" class="product-image-list"></div><label class="field">Ajouter des liens d’images (un lien par ligne)<textarea id="productImageUrls" rows="2" placeholder="https://…"></textarea></label><button type="button" class="btn secondary" id="addProductImageUrls">Ajouter les liens à la galerie</button></div>'+
+ '<label class="field full">Variantes (une par ligne, ex. Noir | 128 Go)<textarea name="variants" rows="3" placeholder="Noir | 128 Go&#10;Blanc | 256 Go">'+esc(Array.isArray(spec.variants)?spec.variants.join("\n"):"")+'</textarea></label>'+
+ '<label class="field full">Caractéristiques techniques (une par ligne : Nom | Valeur)<textarea name="technical_specs" rows="5" placeholder="Connectivité | Bluetooth 5.3&#10;Autonomie | 30 heures&#10;Garantie | 12 mois">'+esc(details)+'</textarea></label>'+
+ '<label class="field full">Points forts (un par ligne)<textarea name="highlights" rows="3" placeholder="Réduction de bruit active&#10;Autonomie longue durée">'+esc(Array.isArray(spec.highlights)?spec.highlights.join("\n"):"")+'</textarea></label>'+
+ '<div class="field full" style="display:flex;gap:18px;flex-wrap:wrap"><label class="check-row"><input type="checkbox" name="is_featured" '+(p?.is_featured?"checked":"")+'> Produit à la une</label><label class="check-row"><input type="checkbox" name="is_new_arrival" '+(p?.is_new_arrival?"checked":"")+'> New Arrival</label></div>'+
+ '</div></form>';
  openModal(edit?"Modifier le produit":"Ajouter un produit",body,true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" type="button" id="productSaveButton">Enregistrer le produit</button>');
+ const form=$("#productForm"),list=$("#productImageList"),fileInput=$("#productImageFiles");
+ form._htImageItems=initialImages;form._htImagesChanged=false;form._htDragIndex=null;
+ const renderImages=()=>{
+  list.innerHTML=form._htImageItems.length?form._htImageItems.map((item,i)=>'<div class="product-image-item" draggable="true" data-image-index="'+i+'"><span class="image-drag-handle" title="Glisser pour réorganiser">⠿</span><img src="'+esc(item.kind==="file"?item.preview:item.url)+'" alt=""><span class="image-order">'+(i===0?"PRINCIPALE":"IMAGE "+(i+1))+'</span><span class="image-file-name">'+esc(item.label||"Image produit")+'</span><button type="button" class="image-remove" data-remove-image="'+i+'" aria-label="Supprimer cette image">×</button></div>').join(""):'<div class="image-empty">Aucune image ajoutée. Importez vos photos ou ajoutez des liens.</div>';
+ };
+ list.addEventListener("click",e=>{const b=e.target.closest("[data-remove-image]");if(!b)return;const item=form._htImageItems.splice(Number(b.dataset.removeImage),1)[0];if(item?.preview)URL.revokeObjectURL(item.preview);form._htImagesChanged=true;renderImages();});
+ list.addEventListener("dragstart",e=>{const item=e.target.closest("[data-image-index]");if(!item)return;form._htDragIndex=Number(item.dataset.imageIndex);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(form._htDragIndex));item.classList.add("dragging");});
+ list.addEventListener("dragend",()=>list.querySelectorAll(".dragging,.drag-over").forEach(x=>x.classList.remove("dragging","drag-over")));
+ list.addEventListener("dragover",e=>{e.preventDefault();const target=e.target.closest("[data-image-index]");list.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over"));if(target)target.classList.add("drag-over");});
+ list.addEventListener("drop",e=>{e.preventDefault();const target=e.target.closest("[data-image-index]");if(!target||form._htDragIndex===null)return;const from=form._htDragIndex,to=Number(target.dataset.imageIndex);const moved=form._htImageItems.splice(from,1)[0];form._htImageItems.splice(to,0,moved);form._htDragIndex=null;form._htImagesChanged=true;renderImages();});
+ fileInput.addEventListener("change",()=>{for(const file of [...fileInput.files]){if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)){toast("Format non pris en charge : "+file.name);continue;}if(file.size>20*1024*1024){toast("Fichier trop volumineux : "+file.name);continue;}form._htImageItems.push({kind:"file",file,preview:URL.createObjectURL(file),label:file.name});}form._htImagesChanged=true;fileInput.value="";renderImages();});
+ $("#addProductImageUrls").addEventListener("click",()=>{const input=$("#productImageUrls"),urls=input.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);let added=0;for(const url of urls){try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))continue;if(form._htImageItems.some(x=>x.kind==="url"&&x.url===url))continue;form._htImageItems.push({kind:"url",url,label:parsed.hostname});added++;}catch{}}input.value="";if(added){form._htImagesChanged=true;renderImages();}else toast("Aucun lien d’image valide à ajouter.");});
+ renderImages();
  const saveButton=$("#productSaveButton");
- saveButton?.addEventListener("click",async()=>{
-  const form=$("#productForm");
-  if(!form||!form.reportValidity())return;
-  saveButton.disabled=true;saveButton.textContent="Enregistrement…";
-  try{await saveProduct(form);}
-  catch(error){fail(error);saveButton.disabled=false;saveButton.textContent="Réessayer";}
- });
+ saveButton?.addEventListener("click",async()=>{if(!form||!form.reportValidity())return;saveButton.disabled=true;saveButton.textContent="Enregistrement…";try{await saveProduct(form);}catch(error){fail(error);saveButton.disabled=false;saveButton.textContent="Réessayer";}});
+}
+async function normalizeProductImage(file){
+ if(!file||!file.type.startsWith("image/"))throw new Error("Veuillez choisir un fichier image valide.");
+ const imageUrl=URL.createObjectURL(file);
+ try{
+  const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Impossible de lire cette image. Essayez JPG, PNG ou WebP."));img.src=imageUrl;});
+  const size=2048,canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+  const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Votre navigateur ne permet pas de préparer l’image.");
+  ctx.fillStyle="#F7F8FC";ctx.fillRect(0,0,size,size);
+  const scale=Math.min(size*.92/image.naturalWidth,size*.92/image.naturalHeight);
+  const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+  ctx.drawImage(image,(size-width)/2,(size-height)/2,width,height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.9));
+  if(!blob||blob.type!=="image/webp")throw new Error("La conversion WebP a échoué. Essayez une image JPG ou PNG.");
+  const output=new File([blob],(file.name.replace(/\.[^.]+$/,"")||"highend-product")+".webp",{type:"image/webp",lastModified:Date.now()});
+  if(output.size>5*1024*1024)throw new Error("L’image reste supérieure à 5 Mo après optimisation. Choisissez une photo plus légère.");
+  return output;
+ }finally{URL.revokeObjectURL(imageUrl);}
 }
 async function saveProduct(form){
- const f=new FormData(form),id=f.get("id"),name=String(f.get("name")).trim(),imgs=String(f.get("images")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean),files=[...(form.querySelector('[name="files"]')?.files||[])];
- const payload={name,slug:slug(name),sku:String(f.get("sku")||"").trim()||null,category_id:f.get("category_id")||null,price:Number(f.get("price")),stock_quantity:Number(f.get("stock_quantity")||0),low_stock_threshold:Number(f.get("low_stock_threshold")||0),status:f.get("status"),short_description:String(f.get("short_description")||""),description:String(f.get("description")||""),is_featured:f.has("is_featured"),is_new_arrival:f.has("is_new_arrival"),specifications:{variants:String(f.get("variants")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean)}};
+ const f=new FormData(form),id=f.get("id"),name=String(f.get("name")).trim(),items=form._htImageItems||[],payload={
+  name,slug:slug(name),brand:String(f.get("brand")||"").trim()||null,sku:String(f.get("sku")||"").trim()||null,
+  category_id:f.get("category_id")||null,price:Number(f.get("price")),compare_at_price:String(f.get("compare_at_price")||"").trim()===""?null:Number(f.get("compare_at_price")),
+  stock_quantity:Number(f.get("stock_quantity")||0),low_stock_threshold:Number(f.get("low_stock_threshold")||0),status:f.get("status"),
+  short_description:String(f.get("short_description")||""),description:String(f.get("description")||""),
+  is_featured:f.has("is_featured"),is_new_arrival:f.has("is_new_arrival"),
+  specifications:{...(state.products.find(x=>x.id===id)?.specifications||{}),variants:String(f.get("variants")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean),
+   details:String(f.get("technical_specs")||"").split(/\n+/).map(line=>{const parts=line.split("|");return {label:(parts.shift()||"").trim(),value:parts.join("|").trim()};}).filter(x=>x.label&&x.value),
+   highlights:String(f.get("highlights")||"").split(/\n+/).map(x=>x.trim()).filter(Boolean)}
+ };
+ if(!name)throw new Error("Le nom du produit est obligatoire.");
+ if(!Number.isFinite(payload.price)||payload.price<0)throw new Error("Prix de vente invalide.");
+ if(payload.compare_at_price!==null&&(!Number.isFinite(payload.compare_at_price)||payload.compare_at_price<0))throw new Error("Prix avant réduction invalide.");
  let result=id?await db.from("products").update(payload).eq("id",id).select("id").single():await db.from("products").insert(payload).select("id").single();
  if(result.error)throw result.error;const pid=result.data.id;
- const cost=String(f.get("cost_price")||"").trim();
- if(cost!==""){const c=await db.from("product_costs").upsert({product_id:pid,cost_price:Number(cost),updated_at:new Date().toISOString()});if(c.error)throw c.error;}
- for(const file of files){const path="products/"+pid+"/"+Date.now()+"-"+slug(file.name);const up=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;const pub=db.storage.from("product-images").getPublicUrl(path);imgs.push(pub.data.publicUrl);}
- if(imgs.length){const del=await db.from("product_images").delete().eq("product_id",pid);if(del.error)throw del.error;const ins=await db.from("product_images").insert(imgs.map((url,i)=>({product_id:pid,image_url:url,sort_order:i,is_primary:i===0})));if(ins.error)throw ins.error;}
+ const cost=String(f.get("cost_price")||"").trim();if(cost!==""){const c=await db.from("product_costs").upsert({product_id:pid,cost_price:Number(cost),updated_at:new Date().toISOString()});if(c.error)throw c.error;}
+ if(form._htImagesChanged||items.some(x=>x.kind==="file")){
+  const orderedUrls=[];
+  for(let i=0;i<items.length;i++){
+   const item=items[i];
+   if(item.kind==="url"){orderedUrls.push({url:item.url,alt:item.label||name});continue;}
+   const optimized=await normalizeProductImage(item.file),path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+".webp";
+   const up=await db.storage.from("product-images").upload(path,optimized,{contentType:"image/webp",upsert:false});if(up.error)throw up.error;
+   const pub=db.storage.from("product-images").getPublicUrl(path);orderedUrls.push({url:pub.data.publicUrl,alt:name+" — image "+(i+1)});
+  }
+  const del=await db.from("product_images").delete().eq("product_id",pid);if(del.error)throw del.error;
+  if(orderedUrls.length){const ins=await db.from("product_images").insert(orderedUrls.map((item,i)=>({product_id:pid,image_url:item.url,alt_text:item.alt,sort_order:i,is_primary:i===0})));if(ins.error)throw ins.error;}
+ }
  closeModal();await loadAll();render();toast("Produit enregistré.");
 }
 function orderModal(o){
