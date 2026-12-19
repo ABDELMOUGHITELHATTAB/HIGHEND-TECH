@@ -53,6 +53,7 @@ begin
            sum((x.value->>'quantity')::integer)::integer as quantity
     from jsonb_array_elements(p_items) as x(value)
     group by (x.value->>'product_id')::uuid
+    order by product_id
   loop
     if v_item.product_id is null or v_item.quantity is null
        or v_item.quantity < 1 or v_item.quantity > 50 then
@@ -207,6 +208,12 @@ begin
   if v_order.status::text in ('cancelled','returned') then
     raise exception 'Une commande annulée ou retournée ne peut pas être réactivée directement';
   end if;
+  if p_new_status = 'returned' and v_order.status::text <> 'delivered' then
+    raise exception 'Seule une commande livrée peut être marquée comme retournée';
+  end if;
+  if p_new_status = 'cancelled' and v_order.status::text = 'delivered' then
+    raise exception 'Une commande livrée doit être marquée comme retournée, pas annulée';
+  end if;
 
   if p_new_status in ('cancelled','returned') then
     for v_item in
@@ -214,6 +221,7 @@ begin
       from public.order_items oi
       where oi.order_id = p_order_id and oi.product_id is not null
       group by oi.product_id
+      order by oi.product_id
     loop
       -- The order row is locked above, so repeated/concurrent status updates cannot double-restock.
       if not exists (
