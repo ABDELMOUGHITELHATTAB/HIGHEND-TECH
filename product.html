@@ -90,7 +90,8 @@
         <label>Adresse détaillée *<input name="address" autocomplete="street-address" required placeholder="Quartier, rue, numéro…"></label>
         <label class="fieldFull">Précision (facultatif)<textarea name="note" rows="2" placeholder="Une information utile pour votre livraison…"></textarea></label>
       </div>
-      <div class="orderCostSummary"><div><span>Produits</span><strong id="modalSubtotal">0 DH</strong></div><div><span>Livraison</span><strong id="modalShipping">Choisissez une ville</strong></div><div class="orderGrandTotal"><span>Total estimé</span><strong id="modalTotal">0 DH</strong></div></div>
+      <div class="couponEntry"><label for="couponCode">Code promo</label><div><input id="couponCode" name="couponCode" autocomplete="off" placeholder="Saisir votre code"><button id="applyCoupon" type="button">Appliquer</button></div><small id="couponFeedback" aria-live="polite"></small></div>
+      <div class="orderCostSummary"><div><span>Produits</span><strong id="modalSubtotal">0 DH</strong></div><div><span>Livraison</span><strong id="modalShipping">Choisissez une ville</strong></div><div id="couponDiscountRow" hidden><span>Réduction</span><strong id="modalDiscount">0 DH</strong></div><div class="orderGrandTotal"><span>Total estimé</span><strong id="modalTotal">0 DH</strong></div></div>
       <p class="orderError" id="orderError" role="alert" aria-live="polite"></p>
       <button class="htPrimaryButton orderSubmit" id="orderSubmit" type="submit"><span>Confirmer ma commande</span><b>↗</b></button>
       <p class="orderLegal">Paiement à la livraison · Votre commande est enregistrée de manière sécurisée.</p>
