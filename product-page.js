@@ -106,7 +106,7 @@
       if(storePhone){for(const id of ["headerWhatsApp","productWhatsApp","footerWhatsApp"]){const el=$("#"+id);if(el){el.href="https://wa.me/"+storePhone+(id==="productWhatsApp"?"?text="+encodeURIComponent("Bonjour HIGHEND TECH, j'ai une question concernant : "+product.name):"");el.hidden=false;}}setText("#footerPhone",settings?.support_phone||("+"+storePhone));$("#footerPhone").href="https://wa.me/"+storePhone;}
       const {data:rates,error:ratesError}=await db.from("shipping_rates").select("city,fee").eq("is_active",true).order("city");
       if(!ratesError)(rates||[]).forEach(r=>shippingRates.set(String(r.city).trim().toLocaleLowerCase("fr"),Number(r.fee)));
-      const {data:offers,error:offersError}=await db.from("offers").select("coupon_code,discount_type,discount_value,starts_at,ends_at,is_active").eq("is_active",true);
+      const {data:offers,error:offersError}=await db.from("offers").select("coupon_code,discount_type,discount_value,starts_at,ends_at,is_active").eq("is_active",true).order("created_at",{ascending:false});
       if(!offersError)activeOffers=offers||[];
     }
     // Real related products only; no invented demo cards.
