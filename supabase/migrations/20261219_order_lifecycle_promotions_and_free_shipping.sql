@@ -192,7 +192,7 @@ begin
     raise exception 'Administrator access required';
   end if;
 
-  if p_new_status not in ('pending','confirmed','processing','shipped','delivered','cancelled','returned') then
+  if p_new_status is null or p_new_status not in ('pending','confirmed','processing','shipped','delivered','cancelled','returned') then
     raise exception 'Statut de commande invalide';
   end if;
 
