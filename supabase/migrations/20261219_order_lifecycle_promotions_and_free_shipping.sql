@@ -4,6 +4,26 @@ alter table public.orders
   add column if not exists discount_amount numeric(12,2) not null default 0,
   add column if not exists coupon_code text;
 
+-- Public storefronts may read only active offers within their validity dates.
+-- Admin users retain full CRUD access through the existing store-admin helper.
+alter table public.offers enable row level security;
+revoke all on table public.offers from anon;
+grant select on table public.offers to anon;
+grant select, insert, update, delete on table public.offers to authenticated;
+drop policy if exists "Public active offers read" on public.offers;
+create policy "Public active offers read"
+  on public.offers for select to anon
+  using (
+    is_active = true
+    and (starts_at is null or starts_at::date <= current_date)
+    and (ends_at is null or ends_at::date >= current_date)
+  );
+drop policy if exists "Offers admin all" on public.offers;
+create policy "Offers admin all"
+  on public.offers for all to authenticated
+  using (private.is_store_admin())
+  with check (private.is_store_admin());
+
 -- Replace the public checkout RPC with a version that calculates every amount server-side.
 drop function if exists public.submit_cod_order(text,text,text,text,jsonb,text,text);
 create function public.submit_cod_order(
