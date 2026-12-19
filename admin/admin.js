@@ -307,6 +307,7 @@ async function saveProduct(form){
  const cost=String(f.get("cost_price")||"").trim();if(cost!==""){const c=await db.from("product_costs").upsert({product_id:pid,cost_price:Number(cost),updated_at:new Date().toISOString()});if(c.error)throw c.error;}
  if(form._htImagesChanged||items.some(x=>x.kind==="file")){
   const orderedUrls=[],uploadedPaths=[];
+  const oldImageIds=(state.products.find(x=>x.id===pid)?.product_images||[]).map(x=>x.id).filter(Boolean);
   let insertedImageIds=[];
   try{
    for(let i=0;i<items.length;i++){
@@ -324,10 +325,10 @@ async function saveProduct(form){
     if(ins.error)throw ins.error;
     insertedImageIds=(ins.data||[]).map(x=>x.id).filter(Boolean);
    }
-   let deleteQuery=db.from("product_images").delete().eq("product_id",pid);
-   if(insertedImageIds.length)deleteQuery=deleteQuery.not("id","in","("+insertedImageIds.join(",")+")");
-   const del=await deleteQuery;
-   if(del.error)throw del.error;
+   if(oldImageIds.length){
+    const del=await db.from("product_images").delete().in("id",oldImageIds);
+    if(del.error)throw del.error;
+   }
    form._htImageItems=orderedUrls.map(item=>({kind:"url",url:item.url,label:item.alt}));
    form._htImagesChanged=false;
   }catch(error){
