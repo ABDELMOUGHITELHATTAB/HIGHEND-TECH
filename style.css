@@ -842,3 +842,10 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
  #featuredCategoryGrid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:100%}
  #featuredCategoryGrid[data-count="2"],#featuredCategoryGrid[data-count="3"],#featuredCategoryGrid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Database-driven promotion cards: no placeholder product imagery or fake prices. */
+.offerVisualMark{font:700 76px 'Space Grotesk',sans-serif;letter-spacing:-.12em;color:rgba(232,237,255,.82);text-shadow:0 0 34px rgba(40,191,194,.28);transform:translateX(-4px)}
+.offerCard .offerDescription{display:block;color:#aab4c6;font:400 11px/1.7 'DM Sans',sans-serif;min-height:38px}
+.offerCard .offerCoupon{display:block;margin-top:10px!important;color:#9aa8bd;font:500 10px 'DM Mono',monospace}
+.offerCard .offerCoupon b{font-size:11px}
