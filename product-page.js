@@ -152,6 +152,7 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeOrder();});
     $("#modalQtyMinus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);updateOrderTotal();});$("#modalQtyPlus").addEventListener("click",()=>{quantity=Math.min(50,quantity+1);updateOrderTotal();});
     citySelect.addEventListener("change",updateOrderTotal);
+    $("#couponCode").addEventListener("input",()=>{if(String($("#couponCode").value||"").trim().toLocaleUpperCase("fr")!==appliedCoupon){appliedCoupon="";setText("#couponFeedback","");updateOrderTotal();}});
     $("#applyCoupon").addEventListener("click",()=>{
       const code=String($("#couponCode").value||"").trim().toLocaleUpperCase("fr");
       if(!code){appliedCoupon="";setText("#couponFeedback","Saisissez un code promo.");updateOrderTotal();return;}
