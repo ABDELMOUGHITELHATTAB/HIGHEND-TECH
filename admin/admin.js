@@ -303,19 +303,36 @@ async function saveProduct(form){
  if(!Number.isFinite(payload.price)||payload.price<0)throw new Error("Prix de vente invalide.");
  if(payload.compare_at_price!==null&&(!Number.isFinite(payload.compare_at_price)||payload.compare_at_price<0))throw new Error("Prix avant réduction invalide.");
  let result=id?await db.from("products").update(payload).eq("id",id).select("id").single():await db.from("products").insert(payload).select("id").single();
- if(result.error)throw result.error;const pid=result.data.id;
+ if(result.error)throw result.error;const pid=result.data.id;form.elements.id.value=pid;
  const cost=String(f.get("cost_price")||"").trim();if(cost!==""){const c=await db.from("product_costs").upsert({product_id:pid,cost_price:Number(cost),updated_at:new Date().toISOString()});if(c.error)throw c.error;}
  if(form._htImagesChanged||items.some(x=>x.kind==="file")){
-  const orderedUrls=[];
-  for(let i=0;i<items.length;i++){
-   const item=items[i];
-   if(item.kind==="url"){orderedUrls.push({url:item.url,alt:item.label||name});continue;}
-   const optimized=await normalizeProductImage(item.file),path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+".webp";
-   const up=await db.storage.from("product-images").upload(path,optimized,{contentType:"image/webp",upsert:false});if(up.error)throw up.error;
-   const pub=db.storage.from("product-images").getPublicUrl(path);orderedUrls.push({url:pub.data.publicUrl,alt:name+" — image "+(i+1)});
+  const orderedUrls=[],uploadedPaths=[];
+  let insertedImageIds=[];
+  try{
+   for(let i=0;i<items.length;i++){
+    const item=items[i];
+    if(item.kind==="url"){orderedUrls.push({url:item.url,alt:item.label||name});continue;}
+    const optimized=await normalizeProductImage(item.file),path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+".webp";
+    const up=await db.storage.from("product-images").upload(path,optimized,{contentType:"image/webp",upsert:false});
+    if(up.error)throw up.error;
+    uploadedPaths.push(path);
+    const pub=db.storage.from("product-images").getPublicUrl(path);
+    orderedUrls.push({url:pub.data.publicUrl,alt:name+" — image "+(i+1)});
+   }
+   if(orderedUrls.length){
+    const ins=await db.from("product_images").insert(orderedUrls.map((item,i)=>({product_id:pid,image_url:item.url,alt_text:item.alt,sort_order:i,is_primary:i===0}))).select("id");
+    if(ins.error)throw ins.error;
+    insertedImageIds=(ins.data||[]).map(x=>x.id).filter(Boolean);
+   }
+   const del=await db.from("product_images").delete().eq("product_id",pid).not("id","in","("+insertedImageIds.join(",")+")");
+   if(del.error)throw del.error;
+   form._htImageItems=orderedUrls.map(item=>({kind:"url",url:item.url,label:item.alt}));
+   form._htImagesChanged=false;
+  }catch(error){
+   if(insertedImageIds.length)await db.from("product_images").delete().in("id",insertedImageIds);
+   if(uploadedPaths.length)await db.storage.from("product-images").remove(uploadedPaths);
+   throw error;
   }
-  const del=await db.from("product_images").delete().eq("product_id",pid);if(del.error)throw del.error;
-  if(orderedUrls.length){const ins=await db.from("product_images").insert(orderedUrls.map((item,i)=>({product_id:pid,image_url:item.url,alt_text:item.alt,sort_order:i,is_primary:i===0})));if(ins.error)throw ins.error;}
  }
  closeModal();await loadAll();render();toast("Produit enregistré.");
 }
