@@ -422,7 +422,7 @@ document.addEventListener("submit",async e=>{
 document.addEventListener("change",async e=>{
  const el=e.target;
  try{
- if(el.classList.contains("order-status-select")){const r=await db.from("orders").update({status:el.value}).eq("id",el.dataset.id);if(r.error)throw r.error;const o=state.orders.find(x=>x.id===el.dataset.id);if(o)o.status=el.value;$("#pendingBadge").textContent=state.orders.filter(x=>["pending","confirmed","processing"].includes(x.status)).length;toast("Statut de commande mis à jour.");}
+ if(el.classList.contains("order-status-select")){const o=state.orders.find(x=>x.id===el.dataset.id),previous=o?.status||el.value,next=el.value;el.disabled=true;try{const r=await db.rpc("admin_update_order_status",{p_order_id:el.dataset.id,p_new_status:next});if(r.error)throw r.error;if(o)o.status=next;await loadAll();render();toast("Statut mis à jour"+(["cancelled","returned"].includes(next)?" · stock restauré si nécessaire.":"."));}catch(err){el.value=previous;throw err;}finally{el.disabled=false;}}
  if(el.classList.contains("section-toggle")){const r=await db.from("storefront_sections").update({is_enabled:el.checked}).eq("id",el.dataset.id);if(r.error)throw r.error;toast("Section mise à jour.");}
  if(el.classList.contains("rate-toggle")){const r=await db.from("shipping_rates").update({is_active:el.checked}).eq("id",el.dataset.id);if(r.error)throw r.error;toast("Tarif mis à jour.");}
  }catch(err){fail(err);}
