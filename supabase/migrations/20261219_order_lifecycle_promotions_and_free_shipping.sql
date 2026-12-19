@@ -1,7 +1,6 @@
 -- HIGHEND TECH: atomic order status transitions, stock restoration, free shipping and coupons.
--- Apply this migration in Supabase SQL Editor after reviewing the schema assumptions below.
+-- The live orders table already has discount_total; add only the missing coupon_code field.
 alter table public.orders
-  add column if not exists discount_amount numeric(12,2) not null default 0,
   add column if not exists coupon_code text;
 
 -- Public storefronts may read only active offers within their validity dates.
@@ -153,7 +152,7 @@ begin
   insert into public.orders(
     customer_id,customer_name,customer_phone,customer_email,shipping_city,
     shipping_address,customer_note,status,payment_method,payment_status,
-    subtotal,shipping_fee,discount_amount,coupon_code,total,source
+    subtotal,shipping_fee,discount_total,coupon_code,total,source
   )
   values(
     v_customer_id,trim(p_customer_name),trim(p_customer_phone),
