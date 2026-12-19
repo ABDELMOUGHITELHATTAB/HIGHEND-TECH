@@ -324,7 +324,9 @@ async function saveProduct(form){
     if(ins.error)throw ins.error;
     insertedImageIds=(ins.data||[]).map(x=>x.id).filter(Boolean);
    }
-   const del=await db.from("product_images").delete().eq("product_id",pid).not("id","in","("+insertedImageIds.join(",")+")");
+   let deleteQuery=db.from("product_images").delete().eq("product_id",pid);
+   if(insertedImageIds.length)deleteQuery=deleteQuery.not("id","in","("+insertedImageIds.join(",")+")");
+   const del=await deleteQuery;
    if(del.error)throw del.error;
    form._htImageItems=orderedUrls.map(item=>({kind:"url",url:item.url,label:item.alt}));
    form._htImagesChanged=false;
