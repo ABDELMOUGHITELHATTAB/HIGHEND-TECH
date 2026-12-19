@@ -54,7 +54,7 @@ async function init(){
  const offerGrid=$(".offerCards"),now=Date.now();
  const dateBoundary=(value,endOfDay=false)=>{
   if(!value)return null;
-  const raw=String(value),dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const raw=String(value),dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(dateOnly){const y=Number(dateOnly[1]),m=Number(dateOnly[2])-1,d=Number(dateOnly[3]);return endOfDay?new Date(y,m,d,23,59,59,999).getTime():new Date(y,m,d,0,0,0,0).getTime();}
   return new Date(raw).getTime();
  };
