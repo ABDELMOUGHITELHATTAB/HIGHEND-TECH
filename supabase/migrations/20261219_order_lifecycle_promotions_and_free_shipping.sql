@@ -185,6 +185,7 @@ declare
   v_order public.orders%rowtype;
   v_item record;
   v_restored integer := 0;
+  v_status_type text;
 begin
   if not private.is_store_admin() then
     raise exception 'Administrator access required';
@@ -200,10 +201,10 @@ begin
   for update;
 
   if not found then raise exception 'Commande introuvable'; end if;
-  if v_order.status = p_new_status then
+  if v_order.status::text = p_new_status then
     return jsonb_build_object('order_id',p_order_id,'status',p_new_status,'stock_restored',0,'unchanged',true);
   end if;
-  if v_order.status in ('cancelled','returned') then
+  if v_order.status::text in ('cancelled','returned') then
     raise exception 'Une commande annulée ou retournée ne peut pas être réactivée directement';
   end if;
 
@@ -239,7 +240,17 @@ begin
     end loop;
   end if;
 
-  update public.orders set status = p_new_status where id = p_order_id;
+  -- Cast to the actual status column type (text or enum) without assuming its name.
+  select pg_catalog.format_type(a.atttypid,a.atttypmod)
+    into v_status_type
+  from pg_catalog.pg_attribute a
+  where a.attrelid = 'public.orders'::regclass
+    and a.attname = 'status'
+    and a.attnum > 0
+    and not a.attisdropped;
+  if v_status_type is null then raise exception 'Order status column was not found'; end if;
+  execute pg_catalog.format('update public.orders set status = $1::%s where id = $2',v_status_type)
+    using p_new_status,p_order_id;
   return jsonb_build_object('order_id',p_order_id,'status',p_new_status,'stock_restored',v_restored,'unchanged',false);
 end;
 $function$;
