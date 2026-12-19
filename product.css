@@ -103,3 +103,13 @@
 .faqItem p{margin:0;padding:0 0 15px;color:#707a94;font-size:11px;line-height:1.8}
 
 .galleryStage img[hidden],.galleryStage video[hidden]{display:none!important}
+
+/* Direct-order coupon entry */
+.couponEntry{display:grid;gap:7px;margin:16px 0 10px}
+.couponEntry>label{color:var(--p-ink);font-size:11px;font-weight:700}
+.couponEntry>div{display:flex;gap:8px}
+.couponEntry input{flex:1;min-width:0;padding:12px 13px;border:1px solid var(--p-line);border-radius:10px;background:#fff;color:var(--p-ink);font:inherit;font-size:12px;outline:none}
+.couponEntry input:focus{border-color:var(--p-blue);box-shadow:0 0 0 3px rgba(40,57,129,.08)}
+.couponEntry button{padding:0 15px;border:0;border-radius:10px;background:var(--p-blue);color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.couponEntry small{min-height:14px;color:#36836b;font-size:10px;line-height:1.4}
+#couponDiscountRow strong{color:#218a6e}
