@@ -7,7 +7,7 @@
   const productId = params.get("product_id");
   const cities = ["Agadir","Al Hoceïma","Azrou","Beni Mellal","Berkane","Berrechid","Casablanca","Chefchaouen","Dakhla","El Jadida","Errachidia","Essaouira","Fès","Fnideq","Guelmim","Ifrane","Kenitra","Khémisset","Khouribga","Ksar El Kebir","Laâyoune","Larache","Marrakech","Meknès","Mohammedia","Nador","Ouarzazate","Oujda","Rabat","Safi","Salé","Sefrou","Settat","Sidi Kacem","Sidi Slimane","Tanger","Taourirt","Taroudant","Taza","Témara","Tétouan"];
   const fallback = {name:params.get("name")||"Produit HIGHEND TECH",price:Number(params.get("price")||0),image:params.get("image")||"",description:params.get("description")||"",category:params.get("category")||""};
-  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, shippingRates=new Map(), storePhone="", currentShippingFee=null;
+  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, hasShippingDefault=false, shippingRates=new Map(), storePhone="", currentShippingFee=null;
   const loading=$("#productLoading"), content=$("#productContent"), unavailable=$("#productUnavailable");
   const safe = value => String(value??"");
   const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=safe(value);};
@@ -102,7 +102,7 @@
     // WhatsApp details are read from store settings; no placeholder number is exposed.
     if(db){
       const {data:settings}=await db.from("store_settings").select("default_shipping_fee,whatsapp_phone,support_phone").eq("id",1).maybeSingle();
-      if(settings){shippingDefault=Number(settings.default_shipping_fee||0);storePhone=String(settings.whatsapp_phone||settings.support_phone||"").replace(/\D/g,"");}
+      if(settings){shippingDefault=Number(settings.default_shipping_fee||0);hasShippingDefault=settings.default_shipping_fee!==null&&settings.default_shipping_fee!==undefined&&Number.isFinite(shippingDefault);storePhone=String(settings.whatsapp_phone||settings.support_phone||"").replace(/\D/g,"");}
       if(storePhone){for(const id of ["headerWhatsApp","productWhatsApp","footerWhatsApp"]){const el=$("#"+id);if(el){el.href="https://wa.me/"+storePhone+(id==="productWhatsApp"?"?text="+encodeURIComponent("Bonjour HIGHEND TECH, j'ai une question concernant : "+product.name):"");el.hidden=false;}}setText("#footerPhone",settings?.support_phone||("+"+storePhone));$("#footerPhone").href="https://wa.me/"+storePhone;}
       const {data:rates,error:ratesError}=await db.from("shipping_rates").select("city,fee").eq("is_active",true).order("city");
       if(!ratesError)(rates||[]).forEach(r=>shippingRates.set(String(r.city).trim().toLocaleLowerCase("fr"),Number(r.fee)));
@@ -120,7 +120,7 @@
     const cityList=[...new Set([...cities,...Array.from(shippingRates.keys()).map(x=>x.replace(/\b\p{L}/gu,c=>c.toLocaleUpperCase("fr")))])].sort((a,b)=>a.localeCompare(b,"fr"));
     citySelect.innerHTML='<option value="">Choisissez votre ville</option>'+cityList.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
     function updateOrderTotal(){
-      const subtotal=product.price*quantity,city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(shippingDefault>0?shippingDefault:null));
+      const subtotal=product.price*quantity,city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(hasShippingDefault?shippingDefault:null));
       currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",quantity);
     }
     function openOrder(){
