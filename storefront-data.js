@@ -52,7 +52,18 @@ async function init(){
  const hero=section("hero"),heroProduct=products.find(p=>p.id===hero?.selected_product_id)||products.find(p=>p.is_featured)||bestList[0];
  if(heroProduct&&section("hero")?.is_enabled!==false){const image=heroProduct.product_images?.slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";const n=$("#featuredName"),d=$("#featuredDescription"),price=$("#featuredPrice"),img=$("#featuredImage"),link=$("#featuredLink");if(n)n.textContent=heroProduct.name;if(d)d.textContent=heroProduct.short_description||heroProduct.description||"";if(price)price.innerHTML=money(heroProduct.price).replace(" DH"," <i>DH</i>");if(img){img.src=image;img.alt=heroProduct.name;}if(link)link.href=urlFor({...heroProduct,image,category:categoryMap(heroProduct.categories?.slug||heroProduct.categories?.name)});$("#featuredProduct").hidden=false;}else $("#featuredProduct").hidden=true;
  const offerGrid=$(".offerCards"),now=Date.now();
- const liveOffers=(of.error?[]:(of.data||[])).filter(o=>o.is_active!==false&&(!o.starts_at||new Date(o.starts_at).getTime()<=now)&&(!o.ends_at||new Date(o.ends_at).getTime()>=now)).slice(0,3);
+ const dateBoundary=(value,endOfDay=false)=>{
+  if(!value)return null;
+  const raw=String(value),dateOnly=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if(dateOnly){const y=Number(dateOnly[1]),m=Number(dateOnly[2])-1,d=Number(dateOnly[3]);return endOfDay?new Date(y,m,d,23,59,59,999).getTime():new Date(y,m,d,0,0,0,0).getTime();}
+  return new Date(raw).getTime();
+ };
+ const offersEnabled=section("offers")?.is_enabled!==false;
+ const liveOffers=(of.error?[]:(of.data||[])).filter(o=>{
+  if(o.is_active===false)return false;
+  const startsAt=dateBoundary(o.starts_at),endsAt=dateBoundary(o.ends_at,true);
+  return (startsAt===null||(Number.isFinite(startsAt)&&startsAt<=now))&&(endsAt===null||(Number.isFinite(endsAt)&&endsAt>=now));
+ }).slice(0,3);
  if(offerGrid&&liveOffers.length&&section("offers")?.is_enabled!==false){
   offerGrid.innerHTML=liveOffers.map(o=>{
    const discount=String(o.discount_type)==="percentage"?Number(o.discount_value)+"%":money(o.discount_value);
@@ -60,7 +71,7 @@ async function init(){
   }).join("");
   $("#offers").hidden=false;
  }
- if($("#offers"))$("#offers").hidden=!liveOffers.length;
+ if($("#offers"))$("#offers").hidden=!liveOffers.length||!offersEnabled;
  $("#packs").hidden=true;
  const featuredCats=categories.filter(c=>c.is_featured).sort((a,b)=>Number(a.featured_sort_order)-Number(b.featured_sort_order)||Number(a.sort_order)-Number(b.sort_order)).slice(0,4);
  const mini=$("#featuredCategoryGrid"),miniSection=$("#categories");if(mini&&miniSection){miniSection.hidden=!featuredCats.length||section("categories")?.is_enabled===false;mini.dataset.count=String(featuredCats.length);mini.innerHTML=featuredCats.map(c=>'<a href="category.html?slug='+encodeURIComponent(c.slug)+'"><span class="miniIcon material-symbols-rounded" aria-hidden="true">'+safe(c.icon_name||"category")+'</span><b>'+safe(c.name)+'</b><small>'+safe(c.description||"Découvrez notre sélection") .slice(0,68)+'</small><i><span class="ht-arrow" aria-hidden="true"></span></i></a>').join("");}
