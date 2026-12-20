@@ -91,7 +91,7 @@
      const selectedOptions={};
      function applySelectedVariant(){
        selectedVariantRecord=findVariant();
-       if(!selectedVariantRecord){selectedVariantId=null;$("#buyNow").disabled=true;setText("#productAvailability","Combinaison indisponible");$("#availabilityDot").parentElement.classList.add("out");return;}
+       if(!selectedVariantRecord){selectedVariantId=null;$("#buyNow").disabled=true;setText("#productPrice","—");$("#comparePrice").hidden=true;$("#discountPill").hidden=true;setText("#productSku","");setText("#productAvailability","Combinaison indisponible");$("#availabilityDot").parentElement.classList.add("out");const sticky=document.querySelector(".productStickyBar .stickyPrice strong");if(sticky)sticky.textContent="—";return;}
        selectedVariantId=selectedVariantRecord.id;selectedVariant=selectedVariantRecord.options.map(o=>{const g=variantGroups.find(x=>x.id===o.group_id);return g.name+": "+o.value;}).join(" · ");
        currentPrice=Number(selectedVariantRecord.price||0);currentComparePrice=Number(selectedVariantRecord.compare_at_price||0);
        setText("#productPrice",money(currentPrice));const old=$("#comparePrice"),discount=$("#discountPill");
@@ -101,7 +101,7 @@
        const stock=Number(selectedVariantRecord.stock_quantity||0)>0;$("#availabilityDot").parentElement.classList.toggle("out",!stock);setText("#productAvailability",stock?"En stock — prêt à être commandé":"Rupture de stock");$("#buyNow").disabled=!stock;
        variantOptionsEl.querySelectorAll("[data-variant-value]").forEach(b=>{const active=selectedOptions[b.dataset.groupId]===b.dataset.variantValue;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
        const selectedColor=selectedVariantRecord.options.find(o=>o.image_url),imageUrl=selectedVariantRecord.image_url||selectedColor?.image_url;
-       if(imageUrl&&/^https?:\/\//i.test(imageUrl)){const main=$("#productImage");main.src=imageUrl;main.alt=product.name+" — "+selectedVariant;}
+       if(imageUrl&&/^https?:\/\//i.test(imageUrl)){const main=$("#productImage");main.src=imageUrl;main.alt=product.name+" — "+selectedVariant;$("#lightboxImage").src=imageUrl;$("#lightboxImage").alt=main.alt;}else{const main=$("#productImage");if(images[0]?.url){main.src=images[0].url;main.alt=images[0].alt||product.name;$("#lightboxImage").src=images[0].url;$("#lightboxImage").alt=main.alt;}}
        const stickyPrice=document.querySelector(".productStickyBar .stickyPrice strong");if(stickyPrice)stickyPrice.textContent=money(currentPrice);
      }
      if(variantGroups.length){
