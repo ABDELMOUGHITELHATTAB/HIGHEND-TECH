@@ -1,5 +1,5 @@
 /* HIGHEND TECH — Product experience V24 */
-:root{--p-ink:#172044;--p-blue:#263b91;--p-blue-2:#3855bd;--p-gold:#b9944b;--p-aqua:#65c8bd;--p-muted:#737d99;--p-line:rgba(25,39,86,.12);--p-soft:#f4f6fb;--p-white:#fff}
+:root{--p-ink:#172044;--p-blue:#263b91;--p-blue-2:#3855bd;--p-gold:#b9944b;--p-aqua:#b9944b;--p-muted:#737d99;--p-line:rgba(25,39,86,.12);--p-soft:#f4f6fb;--p-white:#fff}
 .productPage{background:#f8f9fc;color:var(--p-ink);overflow-x:hidden}
 .productPage button,.productPage input,.productPage textarea,.productPage select{font:inherit}
 .productHeader{grid-template-columns:1fr minmax(230px,430px) 1fr;background:#fff}
@@ -34,7 +34,7 @@
 .galleryHelper{margin:8px 2px 0;font-size:9px;color:#9aa2b5}
 .productSummary{padding:10px 0;min-width:0}
 .productBadges{display:flex;gap:7px;flex-wrap:wrap;min-height:24px;margin-bottom:13px}
-.productBadge{display:inline-flex;padding:6px 10px;border-radius:30px;background:#eef1fb;color:var(--p-blue);font:700 9px 'DM Sans';letter-spacing:.08em}.productBadge.sale{background:#fbf4e7;color:#9b742b}.productBadge.new{background:#e9f7f4;color:#277f75}
+.productBadge{display:inline-flex;padding:6px 10px;border-radius:30px;background:#eef1fb;color:var(--p-blue);font:700 9px 'DM Sans';letter-spacing:.08em}.productBadge.sale{background:#fbf4e7;color:#9b742b}.productBadge.new{background:#f8f2e6;color:#92702f}
 .productCategory{margin:0 0 13px;color:var(--p-gold);font:700 10px 'DM Sans';letter-spacing:.17em}
 .productSummary h1{margin:0;max-width:620px;color:var(--p-ink);font:700 clamp(38px,4.1vw,61px)/1.04 'Space Grotesk';letter-spacing:-.055em;overflow-wrap:anywhere}
 .productLead{max-width:560px;margin:17px 0 24px;color:#6c7590;font:400 15px/1.8 'DM Sans'}
@@ -113,3 +113,46 @@
 .couponEntry button{padding:0 15px;border:0;border-radius:10px;background:var(--p-blue);color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .couponEntry small{min-height:14px;color:#36836b;font-size:10px;line-height:1.4}
 #couponDiscountRow strong{color:#218a6e}
+
+
+/* V25 — Product page: restrained Royal Blue + Gold palette and softer product imagery. */
+.productPage{
+  font-family:'Manrope',sans-serif;
+  background:linear-gradient(180deg,#fbfcff 0%,#f6f8fc 100%);
+}
+.productPage .productSummary h1,
+.productPage .informationHeading h2,
+.productPage .relatedHeading h2{
+  font-family:'Space Grotesk','Manrope',sans-serif;
+  letter-spacing:-.045em;
+}
+.productPage .productGallery{
+  border-radius:30px;
+  background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f5f6fa 62%,#edf0f7 100%);
+  border-color:rgba(38,59,145,.11);
+  box-shadow:0 24px 65px rgba(30,47,106,.075);
+}
+.productPage .galleryThumb,.productPage .relatedCardMedia,
+.productPage .relatedCard,.productPage .productInfoCard{
+  border-radius:18px;
+}
+.productPage .galleryThumb.active{
+  border-color:var(--p-gold);
+  box-shadow:0 0 0 3px rgba(185,148,75,.12);
+}
+.productPage .galleryThumb:hover{border-color:var(--p-gold)}
+.productPage .productPriceLine strong{color:var(--p-blue)}
+.productPage .discountPill{background:#f8f2e6;color:#92702f;border-radius:999px}
+.productPage .htPrimaryButton{
+  border-radius:16px;
+  background:linear-gradient(112deg,#1e2d70,#344b9b);
+  box-shadow:0 12px 28px rgba(38,59,145,.18);
+}
+.productPage .htPrimaryButton:hover{box-shadow:0 17px 36px rgba(38,59,145,.24)}
+.productPage .productBadge.sale{background:#f8f2e6;color:#92702f}
+.productPage .productBadge.new{background:#f8f2e6;color:#92702f}
+.productPage .relatedCard{border-radius:20px;box-shadow:0 10px 28px rgba(25,39,86,.045)}
+.productPage .relatedCardMedia{border-radius:15px}
+@media(max-width:760px){
+  .productPage .productGallery{border-radius:23px}
+}
