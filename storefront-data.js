@@ -18,13 +18,16 @@ function applyFilters(){
 }
 function $(s){return document.querySelector(s);}
 async function init(){
+ const dynamicSections=["#featuredProduct","#catalogue","#newArrivals","#offers","#categories","#packs"];
+ dynamicSections.forEach(selector=>{const el=$(selector);if(el)el.hidden=true;});
  try{
  await (window.HT_SUPABASE_READY||Promise.resolve());
- const [pr,sr,cr,st]=await Promise.all([
+ const [pr,sr,cr,st,of]=await Promise.all([
  db.from("products").select("id,name,price,short_description,description,status,is_featured,is_best_seller,is_new_arrival,stock_quantity,categories(name,slug),product_images(image_url,sort_order,is_primary)").eq("status","active").gt("stock_quantity",0).order("created_at",{ascending:false}),
  db.from("storefront_sections").select("*").order("sort_order"),
  db.from("categories").select("id,name,slug,description,image_url,icon_name,sort_order,is_active,is_nav_visible,nav_sort_order,is_featured,featured_sort_order").eq("is_active",true).order("sort_order"),
- db.from("store_settings").select("whatsapp_phone,store_name").eq("id",1).maybeSingle()
+ db.from("store_settings").select("whatsapp_phone,store_name").eq("id",1).maybeSingle(),
+ db.from("offers").select("id,title,description,discount_type,discount_value,coupon_code,starts_at,ends_at,is_active").eq("is_active",true).order("created_at",{ascending:false})
  ]);
  if(pr.error)throw pr.error;if(cr.error)throw cr.error;
  const products=pr.data||[],sections=sr.data||[],categories=cr.data||[],section=k=>sections.find(s=>s.section_key===k);
@@ -35,8 +38,8 @@ async function init(){
  if(main&&anchor){sections.filter(s=>sectionSelectors[s.section_key]).sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)).forEach(s=>{const node=$(sectionSelectors[s.section_key]);if(node){main.insertBefore(node,anchor.nextSibling);anchor=node;}});}
  const best=products.filter(p=>p.is_best_seller).slice(0,4),bestList=best.length?best:products.slice(0,4);
  const newList=products.filter(p=>p.is_new_arrival).slice(0,4);
- const bestGrid=$("#catalogue .productsGrid");if(bestGrid)bestGrid.innerHTML=bestList.map(p=>card(p,best.length?"TOP VENTE":"SÉLECTION")).join("");
- const newGrid=$("#newArrivals .productsGrid");if(newGrid){newGrid.innerHTML=newList.map(p=>card(p,"NOUVEAU")).join("");if(!newList.length){const sec=$("#newArrivals");if(sec)sec.hidden=true;}}
+ const bestGrid=$("#catalogue .productsGrid");if(bestGrid&&bestList.length&&section("best_sellers")?.is_enabled!==false){bestGrid.innerHTML=bestList.map(p=>card(p,best.length?"TOP VENTE":"SÉLECTION")).join("");$("#catalogue").hidden=false;}else $("#catalogue").hidden=true;
+ const newGrid=$("#newArrivals .productsGrid");if(newGrid&&newList.length&&section("new_arrivals")?.is_enabled!==false){newGrid.innerHTML=newList.map(p=>card(p,"NOUVEAU")).join("");$("#newArrivals").hidden=false;}else $("#newArrivals").hidden=true;
  const campaign=section("campaign");
  if(campaign){
   const heading=$(".campaignCopy h2"),copy=$(".campaignCopy>p:not(.eyebrow)"),bannerImage=$(".campaignVisual img"),cta=$(".campaignBtn");
@@ -47,9 +50,31 @@ async function init(){
   if(campaign.button_url&&cta)cta.href=campaign.button_url;
  }
  const hero=section("hero"),heroProduct=products.find(p=>p.id===hero?.selected_product_id)||products.find(p=>p.is_featured)||bestList[0];
- if(heroProduct){const image=heroProduct.product_images?.slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";const n=$("#featuredName"),d=$("#featuredDescription"),price=$("#featuredPrice"),img=$("#featuredImage"),link=$("#featuredLink");if(n)n.textContent=heroProduct.name;if(d)d.textContent=heroProduct.short_description||heroProduct.description||"";if(price)price.innerHTML=money(heroProduct.price).replace(" DH"," <i>DH</i>");if(img){img.src=image;img.alt=heroProduct.name;}if(link)link.href=urlFor({...heroProduct,image,category:categoryMap(heroProduct.categories?.slug||heroProduct.categories?.name)});}
+ if(heroProduct&&section("hero")?.is_enabled!==false){const image=heroProduct.product_images?.slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";const n=$("#featuredName"),d=$("#featuredDescription"),price=$("#featuredPrice"),img=$("#featuredImage"),link=$("#featuredLink");if(n)n.textContent=heroProduct.name;if(d)d.textContent=heroProduct.short_description||heroProduct.description||"";if(price)price.innerHTML=money(heroProduct.price).replace(" DH"," <i>DH</i>");if(img){img.src=image;img.alt=heroProduct.name;}if(link)link.href=urlFor({...heroProduct,image,category:categoryMap(heroProduct.categories?.slug||heroProduct.categories?.name)});$("#featuredProduct").hidden=false;}else $("#featuredProduct").hidden=true;
+ const offerGrid=$(".offerCards"),now=Date.now();
+ const dateBoundary=(value,endOfDay=false)=>{
+  if(!value)return null;
+  const raw=String(value),dateOnly=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(dateOnly){const y=Number(dateOnly[1]),m=Number(dateOnly[2])-1,d=Number(dateOnly[3]);return endOfDay?new Date(y,m,d,23,59,59,999).getTime():new Date(y,m,d,0,0,0,0).getTime();}
+  return new Date(raw).getTime();
+ };
+ const offersEnabled=section("offers")?.is_enabled!==false;
+ const liveOffers=(of.error?[]:(of.data||[])).filter(o=>{
+  if(o.is_active===false)return false;
+  const startsAt=dateBoundary(o.starts_at),endsAt=dateBoundary(o.ends_at,true);
+  return (startsAt===null||(Number.isFinite(startsAt)&&startsAt<=now))&&(endsAt===null||(Number.isFinite(endsAt)&&endsAt>=now));
+ }).slice(0,3);
+ if(offerGrid&&liveOffers.length&&section("offers")?.is_enabled!==false){
+  offerGrid.innerHTML=liveOffers.map(o=>{
+   const discount=String(o.discount_type)==="percentage"?Number(o.discount_value)+"%":money(o.discount_value);
+   return '<article class="offerCard"><div class="offerImage"><span>'+safe(discount)+' OFF</span><div class="offerVisualMark" aria-hidden="true">HT</div></div><div><small>OFFRE HIGHEND TECH</small><h3>'+safe(o.title)+'</h3><p class="offerDescription">'+safe(o.description||"Offre disponible selon conditions.")+'</p>'+(o.coupon_code?'<p class="offerCoupon">Code : <b>'+safe(o.coupon_code)+'</b></p>':'')+'</div></article>';
+  }).join("");
+  $("#offers").hidden=false;
+ }
+ if($("#offers"))$("#offers").hidden=!liveOffers.length||!offersEnabled;
+ $("#packs").hidden=true;
  const featuredCats=categories.filter(c=>c.is_featured).sort((a,b)=>Number(a.featured_sort_order)-Number(b.featured_sort_order)||Number(a.sort_order)-Number(b.sort_order)).slice(0,4);
- const mini=$("#featuredCategoryGrid"),miniSection=$("#categories");if(mini&&miniSection){miniSection.hidden=!featuredCats.length;mini.dataset.count=String(featuredCats.length);mini.innerHTML=featuredCats.map(c=>'<a href="category.html?slug='+encodeURIComponent(c.slug)+'"><span class="miniIcon material-symbols-rounded" aria-hidden="true">'+safe(c.icon_name||"category")+'</span><b>'+safe(c.name)+'</b><small>'+safe(c.description||"Découvrez notre sélection") .slice(0,68)+'</small><i><span class="ht-arrow" aria-hidden="true"></span></i></a>').join("");}
+ const mini=$("#featuredCategoryGrid"),miniSection=$("#categories");if(mini&&miniSection){miniSection.hidden=!featuredCats.length||section("categories")?.is_enabled===false;mini.dataset.count=String(featuredCats.length);mini.innerHTML=featuredCats.map(c=>'<a href="category.html?slug='+encodeURIComponent(c.slug)+'"><span class="miniIcon material-symbols-rounded" aria-hidden="true">'+safe(c.icon_name||"category")+'</span><b>'+safe(c.name)+'</b><small>'+safe(c.description||"Découvrez notre sélection") .slice(0,68)+'</small><i><span class="ht-arrow" aria-hidden="true"></span></i></a>').join("");}
  
  document.querySelectorAll("#catalogue .product,#newArrivals .product").forEach(el=>{const p=products.find(x=>el.dataset.name.startsWith(x.name.toLowerCase()));if(!p)return;el.addEventListener("click",()=>location.href=urlFor({...p,image:p.image,category:p.category}));el.addEventListener("keydown",e=>{if(e.key==="Enter")location.href=urlFor({...p,image:p.image,category:p.category});});});
  $("#searchInput")?.addEventListener("input",applyFilters);

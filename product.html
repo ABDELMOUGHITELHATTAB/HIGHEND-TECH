@@ -8,7 +8,7 @@
 <title>Produit — HIGHEND TECH</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="product.css?v=20261210-26">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="product.css?v=20261220-01">
 </head>
 <body class="productPage">
 <div class="topline">LIVRAISON PARTOUT AU MAROC <i></i> PAIEMENT À LA LIVRAISON <i></i> HIGHEND TECH — TECHNOLOGIE AVEC DISTINCTION</div>
@@ -90,7 +90,8 @@
         <label>Adresse détaillée *<input name="address" autocomplete="street-address" required placeholder="Quartier, rue, numéro…"></label>
         <label class="fieldFull">Précision (facultatif)<textarea name="note" rows="2" placeholder="Une information utile pour votre livraison…"></textarea></label>
       </div>
-      <div class="orderCostSummary"><div><span>Produits</span><strong id="modalSubtotal">0 DH</strong></div><div><span>Livraison</span><strong id="modalShipping">Choisissez une ville</strong></div><div class="orderGrandTotal"><span>Total estimé</span><strong id="modalTotal">0 DH</strong></div></div>
+      <div class="couponEntry"><label for="couponCode">Code promo</label><div><input id="couponCode" name="couponCode" autocomplete="off" placeholder="Saisir votre code"><button id="applyCoupon" type="button">Appliquer</button></div><small id="couponFeedback" aria-live="polite"></small></div>
+      <div class="orderCostSummary"><div><span>Produits</span><strong id="modalSubtotal">0 DH</strong></div><div><span>Livraison</span><strong id="modalShipping">Choisissez une ville</strong></div><div id="couponDiscountRow" hidden><span>Réduction</span><strong id="modalDiscount">0 DH</strong></div><div class="orderGrandTotal"><span>Total estimé</span><strong id="modalTotal">0 DH</strong></div></div>
       <p class="orderError" id="orderError" role="alert" aria-live="polite"></p>
       <button class="htPrimaryButton orderSubmit" id="orderSubmit" type="submit"><span>Confirmer ma commande</span><b>↗</b></button>
       <p class="orderLegal">Paiement à la livraison · Votre commande est enregistrée de manière sécurisée.</p>
@@ -100,5 +101,5 @@
 
 <dialog class="productLightbox" id="productLightbox" aria-label="Agrandissement de la photo du produit"><button type="button" id="lightboxClose" aria-label="Fermer">×</button><button type="button" id="lightboxPrev" aria-label="Image précédente">‹</button><img id="lightboxImage" src="" alt=""><button type="button" id="lightboxNext" aria-label="Image suivante">›</button><p id="lightboxCaption"></p></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="supabase-client.js"></script><script src="category-nav.js"></script><script src="product-page.js?v=20261210-26"></script><script src="lovable-motion.js"></script><script src="ht-icons.js"></script>
+<script src="supabase-client.js"></script><script src="category-nav.js"></script><script src="product-page.js?v=20261219-01"></script><script src="lovable-motion.js"></script><script src="ht-icons.js"></script>
 </body></html>

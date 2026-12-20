@@ -842,3 +842,83 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
  #featuredCategoryGrid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:100%}
  #featuredCategoryGrid[data-count="2"],#featuredCategoryGrid[data-count="3"],#featuredCategoryGrid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Database-driven promotion cards: no placeholder product imagery or fake prices. */
+.offerVisualMark{font:700 76px 'Space Grotesk',sans-serif;letter-spacing:-.12em;color:rgba(232,237,255,.82);text-shadow:0 0 34px rgba(40,191,194,.28);transform:translateX(-4px)}
+.offerCard .offerDescription{display:block;color:#aab4c6;font:400 11px/1.7 'DM Sans',sans-serif;min-height:38px}
+.offerCard .offerCoupon{display:block;margin-top:10px!important;color:#9aa8bd;font:500 10px 'DM Mono',monospace}
+.offerCard .offerCoupon b{font-size:11px}
+
+
+/* V25 — Royal Blue & Gold only: remove Aqua Splash and soften product presentation. */
+:root{
+  --aqua:#b9944b;--aqua-bright:#d8bd82;--aqua-soft:rgba(185,148,75,.16);--aqua-glow:rgba(185,148,75,.22);
+}
+.featuredProduct{
+  background:
+    radial-gradient(ellipse 34% 48% at 73% 48%,rgba(185,148,75,.16) 0%,rgba(185,148,75,.07) 38%,transparent 76%),
+    radial-gradient(ellipse at 72% 48%,#202d58 0%,#101a32 28%,#0a0e19 62%,#080a10 100%)!important;
+}
+.featuredVisual:before{
+  background:radial-gradient(circle,rgba(216,189,130,.20) 0%,rgba(185,148,75,.09) 35%,transparent 72%)!important;
+  animation:goldSpotPulse 6.2s ease-in-out infinite!important;
+}
+.featuredVisual:after{
+  background:linear-gradient(180deg,rgba(216,189,130,.09),rgba(185,148,75,.025) 48%,transparent 85%)!important;
+}
+.featuredEyebrow,.featuredMeta span:first-child,.heroTitleDot,.heroExplore span,.heroPrice strong i,.heroScrollCue b,.heroScrollCue:hover{
+  color:#d8bd82!important;
+}
+.featuredEyebrow>span,.heroSideNote i,.heroRightLine{
+  background:#d8bd82!important;box-shadow:0 0 12px rgba(216,189,130,.28)!important;
+}
+.featuredKicker{color:#b9944b!important}
+.featuredButton{
+  background:linear-gradient(115deg,#b9944b,#e0c98f)!important;
+  color:#11182d!important;border:1px solid rgba(255,255,255,.32)!important;
+  border-radius:16px!important;box-shadow:0 10px 28px rgba(185,148,75,.19)!important;
+}
+.featuredButton:hover{background:linear-gradient(115deg,#a98238,#d6b975)!important;box-shadow:0 15px 34px rgba(185,148,75,.25)!important}
+.heroPrice{border-left-color:#d8bd82!important;background:linear-gradient(90deg,rgba(185,148,75,.15),transparent)!important}
+@keyframes goldSpotPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.96)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.04)}}
+.photo,.photo:before,.photo img,.product,.offerCard,.packCard{
+  border-radius:20px!important;
+}
+.photo{overflow:hidden!important}
+.photo:before{border-radius:15px!important}
+.photo:after{background:linear-gradient(90deg,transparent,#b9944b 28%,#283981 72%,transparent)!important}
+.photo label{border-radius:9px!important}
+.product{border-radius:24px!important;padding:11px!important}
+.product:hover .photo{border-color:rgba(185,148,75,.32)!important;box-shadow:inset 0 0 0 1px #fff,0 16px 34px rgba(22,29,73,.09),0 0 0 3px rgba(185,148,75,.045)!important}
+.product:hover .photo:before{filter:drop-shadow(0 0 5px rgba(185,148,75,.12))!important}
+.product:hover .photo:after{box-shadow:0 0 15px rgba(185,148,75,.18)!important}
+.product:hover .photo label,.product:hover .photo .add{background:#b9944b!important;color:#11182d!important;border-color:#b9944b!important}
+.prodInfo small{color:#9b7a3c!important}
+.prodInfo h3{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.035em!important}
+.prodInfo>b{color:#e0c98f!important;font-family:'Space Grotesk',sans-serif!important}
+.product>p{color:#aeb7ca!important}
+.offerImage,.offerImage img,.campaignVisual,.campaignVisual img,.packCard>img{border-radius:20px!important}
+@media(max-width:700px){
+  .product{border-radius:19px!important}
+  .photo{border-radius:17px!important}
+}
+
+/* Final palette cleanup: no mint/teal surfaces remain in the storefront. */
+.photo:before{
+  background:
+    linear-gradient(#c6a15b,#c6a15b) left top/25px 2px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) left top/2px 25px no-repeat,
+    linear-gradient(#283981,#283981) right top/25px 2px no-repeat,
+    linear-gradient(#283981,#283981) right top/2px 25px no-repeat,
+    linear-gradient(#283981,#283981) left bottom/25px 2px no-repeat,
+    linear-gradient(#283981,#283981) left bottom/2px 25px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) right bottom/25px 2px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) right bottom/2px 25px no-repeat,
+    radial-gradient(ellipse at 50% 78%,rgba(40,57,129,.12),transparent 48%),
+    radial-gradient(circle at 78% 18%,rgba(214,169,77,.10),transparent 27%)!important;
+}
+.photo.green{background:radial-gradient(circle,#283b70,#121a2c 72%)!important}
+.photo.sand{background:radial-gradient(circle,#e8e3d7,#d5dbea 72%)!important}
+.photo.blue{background:radial-gradient(circle,#344a86,#151d34 72%)!important}
+.featuredKicker{color:#c6a15b!important}

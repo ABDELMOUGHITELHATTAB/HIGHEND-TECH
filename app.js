@@ -1,12 +1,4 @@
 // HIGHEND TECH — navigation, recherche et accès aux fiches produits.
-const featuredProductData = {
-  name: "AirPods Pro 2",
-  description: "Un son immersif, une réduction de bruit remarquable et un confort pensé pour vous accompagner partout.",
-  price: 349,
-  badge: "COUP DE CŒUR",
-  image: "https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?auto=format&fit=crop&w=1400&q=90",
-  category: "audio"
-};
 const productUrl = product => {
   const params = new URLSearchParams({
     name: product.name || "Accessoire tech",
@@ -26,7 +18,6 @@ function renderFeaturedProduct(product) {
   const link = document.getElementById("featuredLink");
   if (link) link.href = productUrl(product);
 }
-renderFeaturedProduct(featuredProductData);
 
 const cards = [...document.querySelectorAll(".product")];
 const filterLinks = [...document.querySelectorAll("[data-filter]")];

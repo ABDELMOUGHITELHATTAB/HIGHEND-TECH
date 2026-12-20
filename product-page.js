@@ -7,7 +7,7 @@
   const productId = params.get("product_id");
   const cities = ["Agadir","Al Hoceïma","Azrou","Beni Mellal","Berkane","Berrechid","Casablanca","Chefchaouen","Dakhla","El Jadida","Errachidia","Essaouira","Fès","Fnideq","Guelmim","Ifrane","Kenitra","Khémisset","Khouribga","Ksar El Kebir","Laâyoune","Larache","Marrakech","Meknès","Mohammedia","Nador","Ouarzazate","Oujda","Rabat","Safi","Salé","Sefrou","Settat","Sidi Kacem","Sidi Slimane","Tanger","Taourirt","Taroudant","Taza","Témara","Tétouan"];
   const fallback = {name:params.get("name")||"Produit HIGHEND TECH",price:Number(params.get("price")||0),image:params.get("image")||"",description:params.get("description")||"",category:params.get("category")||""};
-  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, shippingRates=new Map(), storePhone="", currentShippingFee=null;
+  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, hasShippingDefault=false, freeShippingThreshold=null, shippingRates=new Map(), storePhone="", currentShippingFee=null, activeOffers=[], appliedCoupon="";
   const loading=$("#productLoading"), content=$("#productContent"), unavailable=$("#productUnavailable");
   const safe = value => String(value??"");
   const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=safe(value);};
@@ -101,11 +101,13 @@
     document.addEventListener("keydown",e=>{if(!lightbox.open)return;if(e.key==="ArrowLeft")moveLightbox(-1);if(e.key==="ArrowRight")moveLightbox(1);});
     // WhatsApp details are read from store settings; no placeholder number is exposed.
     if(db){
-      const {data:settings}=await db.from("store_settings").select("default_shipping_fee,whatsapp_phone,support_phone").eq("id",1).maybeSingle();
-      if(settings){shippingDefault=Number(settings.default_shipping_fee||0);storePhone=String(settings.whatsapp_phone||settings.support_phone||"").replace(/\D/g,"");}
+      const {data:settings}=await db.from("store_settings").select("default_shipping_fee,free_shipping_threshold,whatsapp_phone,support_phone").eq("id",1).maybeSingle();
+      if(settings){shippingDefault=Number(settings.default_shipping_fee||0);hasShippingDefault=settings.default_shipping_fee!==null&&settings.default_shipping_fee!==undefined&&Number.isFinite(shippingDefault);freeShippingThreshold=settings.free_shipping_threshold===null||settings.free_shipping_threshold===undefined?null:Number(settings.free_shipping_threshold);storePhone=String(settings.whatsapp_phone||settings.support_phone||"").replace(/\D/g,"");}
       if(storePhone){for(const id of ["headerWhatsApp","productWhatsApp","footerWhatsApp"]){const el=$("#"+id);if(el){el.href="https://wa.me/"+storePhone+(id==="productWhatsApp"?"?text="+encodeURIComponent("Bonjour HIGHEND TECH, j'ai une question concernant : "+product.name):"");el.hidden=false;}}setText("#footerPhone",settings?.support_phone||("+"+storePhone));$("#footerPhone").href="https://wa.me/"+storePhone;}
       const {data:rates,error:ratesError}=await db.from("shipping_rates").select("city,fee").eq("is_active",true).order("city");
       if(!ratesError)(rates||[]).forEach(r=>shippingRates.set(String(r.city).trim().toLocaleLowerCase("fr"),Number(r.fee)));
+      const {data:offers,error:offersError}=await db.from("offers").select("coupon_code,discount_type,discount_value,starts_at,ends_at,is_active").eq("is_active",true).order("created_at",{ascending:false});
+      if(!offersError)activeOffers=offers||[];
     }
     // Real related products only; no invented demo cards.
     if(db&&product.id){
@@ -119,21 +121,47 @@
     const modal=$("#orderModal"),form=$("#orderForm"),citySelect=$("#orderCity"),error=$("#orderError");
     const cityList=[...new Set([...cities,...Array.from(shippingRates.keys()).map(x=>x.replace(/\b\p{L}/gu,c=>c.toLocaleUpperCase("fr")))])].sort((a,b)=>a.localeCompare(b,"fr"));
     citySelect.innerHTML='<option value="">Choisissez votre ville</option>'+cityList.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
+    function couponDiscount(subtotal){
+      if(!appliedCoupon)return 0;
+      const offer=activeOffers.find(o=>String(o.coupon_code||"").trim().toLocaleUpperCase("fr")===appliedCoupon);
+      if(!offer||offer.is_active===false)return 0;
+      const now=Date.now(),start=offer.starts_at?new Date(String(offer.starts_at).slice(0,10)+"T00:00:00").getTime():null,end=offer.ends_at?new Date(String(offer.ends_at).slice(0,10)+"T23:59:59.999").getTime():null;
+      if((start!==null&&(!Number.isFinite(start)||start>now))||(end!==null&&(!Number.isFinite(end)||end<now)))return 0;
+      const value=Number(offer.discount_value||0);
+      if(value<=0)return 0;
+      if(offer.discount_type==="percentage")return value<=100?Math.round(subtotal*value)/100:0;
+      if(offer.discount_type==="fixed_amount")return Math.min(subtotal,value);
+      return 0;
+    }
     function updateOrderTotal(){
-      const subtotal=product.price*quantity,city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(shippingDefault>0?shippingDefault:null));
-      currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",quantity);
+      const subtotal=product.price*quantity,city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined;
+      let fee=!city?null:(rate!==undefined?rate:(hasShippingDefault?shippingDefault:null));
+      if(fee!==null&&freeShippingThreshold!==null&&Number.isFinite(freeShippingThreshold)&&freeShippingThreshold>0&&subtotal>=freeShippingThreshold)fee=0;
+      const discount=couponDiscount(subtotal),total=fee===null?null:Math.max(0,subtotal-discount+fee);
+      currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalDiscount",discount?("−"+money(discount)):money(0));setText("#modalTotal",total===null?"—":money(total));setText("#modalQty",quantity);
+      const row=$("#couponDiscountRow");if(row)row.hidden=discount<=0;
     }
     function openOrder(){
       if(!Number(product.stock_quantity||0)){return;}
       if(variants.length&&!selectedVariant){$("#variantBlock").scrollIntoView({behavior:"smooth",block:"center"});$("#variantOptions").classList.add("needsChoice");setTimeout(()=>$("#variantOptions").classList.remove("needsChoice"),1200);return;}
       setText("#modalProductName",product.name+(selectedVariant?" · "+selectedVariant:""));setText("#modalProductPrice",money(product.price));$("#modalProductImage").src=images[0]?.url||"";
-      error.textContent="";form.reset();quantity=1;citySelect.value="";updateOrderTotal();modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("orderOpen");setTimeout(()=>form.elements.fullName.focus(),80);
+      error.textContent="";form.reset();quantity=1;appliedCoupon="";setText("#couponFeedback","");citySelect.value="";updateOrderTotal();modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("orderOpen");setTimeout(()=>form.elements.fullName.focus(),80);
     }
     function closeOrder(){modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.classList.remove("orderOpen");}
     $("#buyNow").addEventListener("click",openOrder);modal.querySelectorAll("[data-close-order]").forEach(el=>el.addEventListener("click",closeOrder));
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeOrder();});
     $("#modalQtyMinus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);updateOrderTotal();});$("#modalQtyPlus").addEventListener("click",()=>{quantity=Math.min(50,quantity+1);updateOrderTotal();});
     citySelect.addEventListener("change",updateOrderTotal);
+    $("#couponCode").addEventListener("input",()=>{if(String($("#couponCode").value||"").trim().toLocaleUpperCase("fr")!==appliedCoupon){appliedCoupon="";setText("#couponFeedback","");updateOrderTotal();}});
+    $("#applyCoupon").addEventListener("click",()=>{
+      const code=String($("#couponCode").value||"").trim().toLocaleUpperCase("fr");
+      if(!code){appliedCoupon="";setText("#couponFeedback","Saisissez un code promo.");updateOrderTotal();return;}
+      const offer=activeOffers.find(o=>String(o.coupon_code||"").trim().toLocaleUpperCase("fr")===code);
+      const now=Date.now(),start=offer?.starts_at?new Date(String(offer.starts_at).slice(0,10)+"T00:00:00").getTime():null,end=offer?.ends_at?new Date(String(offer.ends_at).slice(0,10)+"T23:59:59.999").getTime():null;
+      const valid=offer&&offer.is_active!==false&&(start===null||(Number.isFinite(start)&&start<=now))&&(end===null||(Number.isFinite(end)&&end>=now))&&Number(offer.discount_value)>0&&(offer.discount_type==="fixed_amount"||(offer.discount_type==="percentage"&&Number(offer.discount_value)<=100));
+      if(!valid){appliedCoupon="";setText("#couponFeedback","Code promo invalide ou expiré.");updateOrderTotal();return;}
+      appliedCoupon=code;setText("#couponFeedback","Code promo appliqué. La réduction sera vérifiée à la confirmation.");updateOrderTotal();
+    });
     form.addEventListener("submit",async e=>{
       e.preventDefault();error.textContent="";
       const data=new FormData(form),fullName=String(data.get("fullName")||"").trim(),rawPhone=String(data.get("phone")||"").trim(),digits=rawPhone.replace(/\D/g,""),city=String(data.get("city")||""),address=String(data.get("address")||"").trim();
@@ -143,7 +171,7 @@
       const submit=$("#orderSubmit");submit.disabled=true;submit.querySelector("span").textContent="Enregistrement en cours…";
       try{
         const phone=digits.startsWith("0")?"+212"+digits.slice(1):digits.startsWith("212")?"+"+digits:"+212"+digits;
-        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:[selectedVariant?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null});
+        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:[selectedVariant?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null,p_coupon_code:appliedCoupon||null});
         if(orderError)throw orderError;
         const result=typeof order==="string"?JSON.parse(order):order;
         location.href="order-success.html?order="+encodeURIComponent(result.order_number||"")+"&total="+encodeURIComponent(result.total||0)+"&shipping="+encodeURIComponent(result.shipping_fee||0);

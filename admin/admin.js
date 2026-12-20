@@ -114,7 +114,7 @@ function categoryModal(c){
  '<label class="field">Ordre général<input name="sort_order" type="number" step="1" value="'+Number(c?.sort_order??(state.categories.length+1)*10)+'"></label>'+
  '<label class="field">Ordre dans la barre<input name="nav_sort_order" type="number" step="1" value="'+Number(c?.nav_sort_order??(state.categories.length+1)*10)+'"></label>'+
  '<label class="field">Ordre dans les catégories phares<input name="featured_sort_order" type="number" step="1" value="'+Number(c?.featured_sort_order??(state.categories.length+1)*10)+'"></label>'+
- '<div class="field full category-checks"><label class="check-row"><input type="checkbox" name="is_nav_visible" '+(c?.is_nav_visible?"checked":"")+'> Afficher dans la barre sous le Header (maximum 7)</label><label class="check-row"><input type="checkbox" name="is_featured" '+(c?.is_featured?"checked":"")+'> Afficher dans « Nos catégories phares » (maximum 4)</label><label class="check-row"><input type="checkbox" name="is_active" '+(c?.is_active!==false?"checked":"")+'> Catégorie active et visible dans « Toutes les catégories »</label></div></div></form>';
+ '<div class="field full category-checks"><label class="check-row"><input type="checkbox" name="is_nav_visible" '+(c?.is_nav_visible||(!edit&&state.categories.filter(x=>x.is_active&&x.is_nav_visible).length<7)?"checked":"")+'> Afficher dans la barre sous le Header (maximum 7)</label><label class="check-row"><input type="checkbox" name="is_featured" '+(c?.is_featured?"checked":"")+'> Afficher dans « Nos catégories phares » (maximum 4)</label><label class="check-row"><input type="checkbox" name="is_active" '+(c?.is_active!==false?"checked":"")+'> Catégorie active et visible dans « Toutes les catégories »</label></div></div></form>';
  openModal(edit?"Modifier la catégorie":"Créer une catégorie",body,true,'<button class="btn secondary" data-action="close-modal">Annuler</button><button class="btn primary" type="button" id="categorySaveButton">Enregistrer la catégorie</button>');
  const iconInput=$('#categoryForm [name="icon_name"]');
  iconInput?.addEventListener("input",()=>{$("#categoryIconPreview").textContent=iconInput.value.trim()||"category";});
@@ -303,19 +303,39 @@ async function saveProduct(form){
  if(!Number.isFinite(payload.price)||payload.price<0)throw new Error("Prix de vente invalide.");
  if(payload.compare_at_price!==null&&(!Number.isFinite(payload.compare_at_price)||payload.compare_at_price<0))throw new Error("Prix avant réduction invalide.");
  let result=id?await db.from("products").update(payload).eq("id",id).select("id").single():await db.from("products").insert(payload).select("id").single();
- if(result.error)throw result.error;const pid=result.data.id;
+ if(result.error)throw result.error;const pid=result.data.id;form.elements.id.value=pid;
  const cost=String(f.get("cost_price")||"").trim();if(cost!==""){const c=await db.from("product_costs").upsert({product_id:pid,cost_price:Number(cost),updated_at:new Date().toISOString()});if(c.error)throw c.error;}
  if(form._htImagesChanged||items.some(x=>x.kind==="file")){
-  const orderedUrls=[];
-  for(let i=0;i<items.length;i++){
-   const item=items[i];
-   if(item.kind==="url"){orderedUrls.push({url:item.url,alt:item.label||name});continue;}
-   const optimized=await normalizeProductImage(item.file),path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+".webp";
-   const up=await db.storage.from("product-images").upload(path,optimized,{contentType:"image/webp",upsert:false});if(up.error)throw up.error;
-   const pub=db.storage.from("product-images").getPublicUrl(path);orderedUrls.push({url:pub.data.publicUrl,alt:name+" — image "+(i+1)});
+  const orderedUrls=[],uploadedPaths=[];
+  const oldImageIds=(state.products.find(x=>x.id===pid)?.product_images||[]).map(x=>x.id).filter(Boolean);
+  let insertedImageIds=[];
+  try{
+   for(let i=0;i<items.length;i++){
+    const item=items[i];
+    if(item.kind==="url"){orderedUrls.push({url:item.url,alt:item.label||name});continue;}
+    const optimized=await normalizeProductImage(item.file),path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+".webp";
+    const up=await db.storage.from("product-images").upload(path,optimized,{contentType:"image/webp",upsert:false});
+    if(up.error)throw up.error;
+    uploadedPaths.push(path);
+    const pub=db.storage.from("product-images").getPublicUrl(path);
+    orderedUrls.push({url:pub.data.publicUrl,alt:name+" — image "+(i+1)});
+   }
+   if(orderedUrls.length){
+    const ins=await db.from("product_images").insert(orderedUrls.map((item,i)=>({product_id:pid,image_url:item.url,alt_text:item.alt,sort_order:i,is_primary:i===0}))).select("id");
+    if(ins.error)throw ins.error;
+    insertedImageIds=(ins.data||[]).map(x=>x.id).filter(Boolean);
+   }
+   if(oldImageIds.length){
+    const del=await db.from("product_images").delete().in("id",oldImageIds);
+    if(del.error)throw del.error;
+   }
+   form._htImageItems=orderedUrls.map(item=>({kind:"url",url:item.url,label:item.alt}));
+   form._htImagesChanged=false;
+  }catch(error){
+   if(insertedImageIds.length)await db.from("product_images").delete().in("id",insertedImageIds);
+   if(uploadedPaths.length)await db.storage.from("product-images").remove(uploadedPaths);
+   throw error;
   }
-  const del=await db.from("product_images").delete().eq("product_id",pid);if(del.error)throw del.error;
-  if(orderedUrls.length){const ins=await db.from("product_images").insert(orderedUrls.map((item,i)=>({product_id:pid,image_url:item.url,alt_text:item.alt,sort_order:i,is_primary:i===0})));if(ins.error)throw ins.error;}
  }
  closeModal();await loadAll();render();toast("Produit enregistré.");
 }
@@ -395,14 +415,14 @@ document.addEventListener("submit",async e=>{
  if(f.id==="rateForm"){const d=Object.fromEntries(new FormData(f));const r=d.id?await db.from("shipping_rates").update({city:d.city,fee:Number(d.fee)}).eq("id",d.id):await db.from("shipping_rates").insert({city:d.city,fee:Number(d.fee)});if(r.error)throw r.error;closeModal();await loadAll();render();toast("Tarif enregistré.");}
  if(f.id==="expenseForm"){const d=Object.fromEntries(new FormData(f));d.amount=Number(d.amount);d.created_by=state.user.id;const r=await db.from("store_expenses").insert(d);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Dépense enregistrée.");}
  if(f.id==="sectionForm"){const d=Object.fromEntries(new FormData(f));const id=d.id;delete d.id;const r=await db.from("storefront_sections").update(d).eq("id",id);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Section mise à jour.");}
- if(f.id==="offerForm"){const d=Object.fromEntries(new FormData(f));const id=d.id;delete d.id;d.discount_value=Number(d.discount_value);d.is_active=f.elements.is_active.checked;d.starts_at=d.starts_at||null;d.ends_at=d.ends_at||null;const r=id?await db.from("offers").update(d).eq("id",id):await db.from("offers").insert(d);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Promotion enregistrée.");}
+ if(f.id==="offerForm"){const d=Object.fromEntries(new FormData(f));const id=d.id;delete d.id;d.discount_value=Number(d.discount_value);d.discount_type=String(d.discount_type||"");d.coupon_code=String(d.coupon_code||"").trim().toUpperCase()||null;d.is_active=f.elements.is_active.checked;d.starts_at=d.starts_at||null;d.ends_at=d.ends_at||null;if(d.discount_type==="percentage"&&d.discount_value>100)throw new Error("Le pourcentage ne peut pas dépasser 100 %.");if(d.coupon_code&&state.offers.some(o=>o.id!==id&&String(o.coupon_code||"").trim().toUpperCase()===d.coupon_code))throw new Error("Ce code promo existe déjà. Choisissez un autre code.");if(d.starts_at&&d.ends_at&&d.ends_at<d.starts_at)throw new Error("La date de fin doit être postérieure ou égale à la date de début.");const r=id?await db.from("offers").update(d).eq("id",id):await db.from("offers").insert(d);if(r.error)throw r.error;closeModal();await loadAll();render();toast("Promotion enregistrée.");}
  if(f.id==="settingsForm"||f.id==="shippingForm"){const d=Object.fromEntries(new FormData(f));if(f.id==="shippingForm"){d.default_shipping_fee=Number(d.default_shipping_fee);d.free_shipping_threshold=d.free_shipping_threshold===""?null:Number(d.free_shipping_threshold);}const r=await db.from("store_settings").update(d).eq("id",1);if(r.error)throw r.error;await loadAll();render();toast("Paramètres enregistrés.");}
  }catch(err){fail(err);}
 });
 document.addEventListener("change",async e=>{
  const el=e.target;
  try{
- if(el.classList.contains("order-status-select")){const r=await db.from("orders").update({status:el.value}).eq("id",el.dataset.id);if(r.error)throw r.error;const o=state.orders.find(x=>x.id===el.dataset.id);if(o)o.status=el.value;$("#pendingBadge").textContent=state.orders.filter(x=>["pending","confirmed","processing"].includes(x.status)).length;toast("Statut de commande mis à jour.");}
+ if(el.classList.contains("order-status-select")){const o=state.orders.find(x=>x.id===el.dataset.id),previous=o?.status||el.value,next=el.value;el.disabled=true;try{const r=await db.rpc("admin_update_order_status",{p_order_id:el.dataset.id,p_new_status:next});if(r.error)throw r.error;if(o)o.status=next;let refreshed=true;try{await loadAll();}catch(refreshError){refreshed=false;console.error("Order status saved, but dashboard refresh failed:",refreshError);}render();const payload=typeof r.data==="string"?JSON.parse(r.data):r.data,restored=Number(payload?.stock_restored||0);toast("Statut mis à jour"+(restored?" · "+restored+" unité(s) réintégrée(s).":".")+(refreshed?"":" Actualisez les données pour synchroniser le stock."));}catch(err){el.value=previous;throw err;}finally{el.disabled=false;}}
  if(el.classList.contains("section-toggle")){const r=await db.from("storefront_sections").update({is_enabled:el.checked}).eq("id",el.dataset.id);if(r.error)throw r.error;toast("Section mise à jour.");}
  if(el.classList.contains("rate-toggle")){const r=await db.from("shipping_rates").update({is_active:el.checked}).eq("id",el.dataset.id);if(r.error)throw r.error;toast("Tarif mis à jour.");}
  }catch(err){fail(err);}
