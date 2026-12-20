@@ -314,7 +314,7 @@ async function normalizeProductImage(file){
 }
 async function loadVariantEditor(form,product){
  const root=$("#variantEditor");if(!root)return;
- form._htVariantGroups=[];form._htVariants=[];
+ form._htVariantGroups=[];form._htVariants=[];form._htVariantNeedsGeneration=false;
  const pid=product?.id;
  if(pid){
   const [gr,vr]=await Promise.all([
@@ -352,9 +352,10 @@ async function loadVariantEditor(form,product){
   if(name)form._htVariantGroups[Number(name.dataset.groupName)].name=name.value.trim();
   if(type)form._htVariantGroups[Number(type.dataset.groupType)].type=type.value;
   if(options)form._htVariantGroups[Number(options.dataset.groupOptions)].options=parseOptions(options.value);
+  if(name||type||options)form._htVariantNeedsGeneration=true;
  });
- groupsEl.addEventListener("click",e=>{const b=e.target.closest("[data-remove-group]");if(!b)return;form._htVariantGroups.splice(Number(b.dataset.removeGroup),1);renderGroups();});
- $("#variantAddGroup").addEventListener("click",()=>{form._htVariantGroups.push({name:"",type:"buttons",options:[]});renderGroups();});
+ groupsEl.addEventListener("click",e=>{const b=e.target.closest("[data-remove-group]");if(!b)return;form._htVariantGroups.splice(Number(b.dataset.removeGroup),1);form._htVariantNeedsGeneration=true;renderGroups();});
+ $("#variantAddGroup").addEventListener("click",()=>{form._htVariantGroups.push({name:"",type:"buttons",options:[]});form._htVariantNeedsGeneration=true;renderGroups();});
  $("#variantGenerate").addEventListener("click",()=>{
   form._htVariantGroups.forEach((g,i)=>{const el=groupsEl.querySelector('[data-group-options="'+i+'"]');if(el)g.options=parseOptions(el.value);const n=groupsEl.querySelector('[data-group-name="'+i+'"]');if(n)g.name=n.value.trim();const t=groupsEl.querySelector('[data-group-type="'+i+'"]');if(t)g.type=t.value;});
   if(!form._htVariantGroups.length||form._htVariantGroups.some(g=>!g.name||!g.options.length)){toast("Chaque groupe doit avoir un nom et au moins une valeur.",true);return;}
@@ -362,7 +363,7 @@ async function loadVariantEditor(form,product){
   let combos=[{options:[]}];for(const g of form._htVariantGroups){combos=combos.flatMap(c=>g.options.map(o=>({options:[...c.options,{group:g.name,value:o.value}]})));if(combos.length>5000){toast("Plus de 5 000 combinaisons : réduisez les options.",true);return;}}
   const old=new Map(form._htVariants.map(v=>[JSON.stringify(v.options.map(o=>[o.group,o.value]).sort()),v]));
   form._htVariants=combos.map((c,i)=>{const key=JSON.stringify(c.options.map(o=>[o.group,o.value]).sort()),prior=old.get(key);return prior?{...prior,options:c.options,sort_order:i}:{sku:"",price:Number(form.elements.price.value||0),compare_at_price:form.elements.compare_at_price.value||"",price_adjustment:0,stock_quantity:0,is_active:true,sort_order:i,image_url:"",options:c.options,selection_key:key};});
-  renderRows();
+  form._htVariantNeedsGeneration=false;renderRows();
  });
  rowsEl.addEventListener("change",e=>{const row=e.target.closest("[data-variant-row]"),field=e.target.dataset.vfield;if(!row||!field)return;const v=form._htVariants[Number(row.dataset.variantRow)];const previous=v[field];v[field]=field==="is_active"?e.target.value==="true":field==="price"||field==="price_adjustment"||field==="stock_quantity"?Number(e.target.value):field==="compare_at_price"?(e.target.value===""?"":Number(e.target.value)):e.target.value;const base=Number(form.elements.price.value||0);if(field==="price_adjustment"){v.price=Math.max(0,base+v.price_adjustment);row.querySelector('[data-vfield="price"]').value=v.price;}else if(field==="price"){v.price_adjustment=v.price-base;row.querySelector('[data-vfield="price_adjustment"]').value=v.price_adjustment.toFixed(2);}if(field==="sku"&&v.id&&previous!==v[field])toast("Attention : la modification du SKU ne change pas les références enregistrées dans les anciennes commandes.");});
  $("#variantSearch").addEventListener("input",()=>{const q=$("#variantSearch").value.trim().toLowerCase();rowsEl.querySelectorAll("[data-variant-row]").forEach(row=>{const v=form._htVariants[Number(row.dataset.variantRow)];row.hidden=!!q&&!([v.sku,...v.options.map(o=>o.value),String(v.stock_quantity)].join(" ").toLowerCase().includes(q));});});
@@ -404,6 +405,7 @@ async function saveProduct(form){
   if(orderedUrls.length){const ins=await db.from("product_images").insert(orderedUrls.map((item,i)=>({product_id:pid,image_url:item.url,alt_text:item.alt,sort_order:i,is_primary:i===0})));if(ins.error)throw ins.error;}
  }
  if(form._htVariantGroups?.length){
+  if(form._htVariantNeedsGeneration)throw new Error("Les groupes ou leurs options ont changé. Régénérez les combinaisons avant l’enregistrement.");
   const groups=form._htVariantGroups.map((g,i)=>({name:g.name.trim(),type:g.type||"buttons",sort_order:i,options:g.options.map((o,j)=>({value:o.value,color_hex:o.color_hex||null,image_url:o.image_url||null,sort_order:j}))}));
   const variants=(form._htVariants||[]).map((v,i)=>({selection_key:v.selection_key||JSON.stringify(v.options.map(o=>[o.group,o.value]).sort()),options:v.options,sku:v.sku||null,price:Math.max(0,Number(f.get("price")||0)+Number(v.price_adjustment||0)),compare_at_price:v.compare_at_price===""?null:Number(v.compare_at_price),price_adjustment:Number(v.price_adjustment||0),stock_quantity:Number(v.stock_quantity||0),is_active:!!v.is_active,sort_order:i,image_url:v.image_url||null}));
   if(variants.some(v=>!Number.isFinite(v.price)||v.price<0||!Number.isInteger(v.stock_quantity)||v.stock_quantity<0))throw new Error("Vérifiez le prix et le stock de chaque combinaison.");
