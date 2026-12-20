@@ -373,7 +373,11 @@ async function loadVariantEditor(form,product){
  renderGroups();renderRows();
 }
 async function saveProduct(form){
- const f=new FormData(form),id=f.get("id"),name=String(f.get("name")).trim(),items=form._htImageItems||[],payload={
+ const f=new FormData(form),id=f.get("id"),name=String(f.get("name")).trim(),items=form._htImageItems||[];
+ if(form._htVariantGroups?.length&&form._htVariantNeedsGeneration)throw new Error("Les groupes ou leurs options ont changé. Régénérez les combinaisons avant l’enregistrement.");
+ if(form._htVariantGroups?.length&&!form._htVariants?.length)throw new Error("Générez au moins une combinaison avant l’enregistrement.");
+ if(id&&!form._htVariantGroups?.length){const existing=await db.from("product_variant_groups").select("id").eq("product_id",id).eq("is_active",true).limit(1);if(existing.error)throw existing.error;if(existing.data?.length)throw new Error("Ce produit possède déjà des variantes. Désactivez-les individuellement ou restaurez leurs groupes avant de continuer.");}
+ const payload={
   name,slug:slug(String(f.get("slug")||"").trim()||name),brand:String(f.get("brand")||"").trim()||null,sku:String(f.get("sku")||"").trim()||null,
   category_id:f.get("category_id")||null,price:Number(f.get("price")),compare_at_price:String(f.get("compare_at_price")||"").trim()===""?null:Number(f.get("compare_at_price")),
   stock_quantity:Number(f.get("stock_quantity")||0),low_stock_threshold:Number(f.get("low_stock_threshold")||0),status:f.get("status"),
