@@ -922,3 +922,48 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
 .photo.sand{background:radial-gradient(circle,#e8e3d7,#d5dbea 72%)!important}
 .photo.blue{background:radial-gradient(circle,#344a86,#151d34 72%)!important}
 .featuredKicker{color:#c6a15b!important}
+
+
+/* V26 — restore the original light hero background; keep the Royal Blue + Gold accents. */
+.featuredProduct{
+  background:linear-gradient(135deg,#fbfcff 0%,#f2f4fb 58%,#fffaf0 100%)!important;
+}
+.featuredProduct:before,.featuredProduct:after{display:none!important;content:none!important}
+.featuredCopy h1,#featuredName{color:#161d49!important;text-shadow:none!important}
+.featuredEyebrow{color:#98752b!important}
+.featuredEyebrow>span{background:#d6a94d!important;box-shadow:none!important}
+.featuredEyebrow small{color:#7c849d!important}
+.featuredKicker{color:#283981!important}
+.featuredDescription{color:#596583!important}
+.heroTitleDot{color:#b1842e!important}
+.heroExplore{color:#4e587a!important}
+.heroExplore span{color:#b1842e!important}
+.featuredMeta{color:#68738e!important}
+.featuredMeta span:first-child{color:#98752b!important}
+.heroScrollCue{color:#68738e!important}
+.heroScrollCue b,.heroScrollCue:hover{color:#98752b!important}
+.heroPrice{background:linear-gradient(90deg,rgba(214,169,77,.16),rgba(255,255,255,.82))!important;border-left-color:#b1842e!important}
+.heroPrice small{color:#68738e!important}
+.heroPrice strong{color:#161d49!important}
+.heroPrice strong i{color:#98752b!important}
+.featuredVisual:before{background:radial-gradient(circle,rgba(214,169,77,.12),rgba(40,57,129,.045) 38%,transparent 72%)!important}
+.featuredVisual:after{background:linear-gradient(180deg,rgba(40,57,129,.035),transparent 80%)!important}
+.featuredButton{background:linear-gradient(115deg,#17245c,#283981)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 10px 28px rgba(22,29,73,.16)!important}
+.featuredButton:hover{background:linear-gradient(115deg,#283981,#344b9b)!important}
+.featuredImageFrame.heroTechFrame{border-radius:38px!important}
+.featuredImageFrame.heroTechFrame:before{border-radius:29px!important}
+.featuredImageFrame.heroTechFrame:after{border-radius:23px!important}
+.heroTechFrame img{border-radius:16px!important;overflow:hidden!important}
+.photo{border-radius:25px!important;overflow:hidden!important}
+.photo:before{border-radius:19px!important}
+.photo img{border-radius:13px!important;clip-path:inset(0 round 13px)!important}
+@media(max-width:700px){
+ .featuredProduct{background:linear-gradient(145deg,#fbfcff 0%,#f2f4fb 62%,#fffaf0 100%)!important}
+ .featuredImageFrame.heroTechFrame{border-radius:29px!important}
+ .featuredImageFrame.heroTechFrame:before{border-radius:22px!important}
+ .featuredImageFrame.heroTechFrame:after{border-radius:17px!important}
+ .heroTechFrame img{border-radius:13px!important}
+ .photo{border-radius:20px!important}
+ .photo:before{border-radius:15px!important}
+ .photo img{border-radius:11px!important;clip-path:inset(0 round 11px)!important}
+}
