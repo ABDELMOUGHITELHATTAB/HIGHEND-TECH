@@ -156,3 +156,22 @@
 @media(max-width:760px){
   .productPage .productGallery{border-radius:23px}
 }
+
+
+/* V26 — loading state must truly disappear after product data is ready. */
+.productLoading[hidden]{display:none!important;min-height:0!important}
+.productLoading:not([hidden]){display:flex;min-height:38vh}
+.productUnavailable[hidden],#productContent[hidden]{display:none!important}
+
+/* Slightly softened image corners without cropping the product itself. */
+.productPage .galleryStage img{
+  border-radius:16px;
+  clip-path:inset(0 round 16px);
+}
+.productPage .galleryStage video{border-radius:16px}
+.productPage .galleryThumb img{border-radius:9px}
+.productPage .relatedCardMedia img{border-radius:12px}
+@media(max-width:760px){
+  .productPage .galleryStage img{border-radius:13px;clip-path:inset(0 round 13px)}
+  .productPage .galleryStage video{border-radius:13px}
+}
