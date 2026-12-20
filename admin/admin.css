@@ -141,3 +141,10 @@ body.dark{--aqua:#83eee8;--aqua-bg:#16383b}
 }
 
 .product-preview-overlay{position:absolute;inset:0;z-index:5;background:var(--surface);padding:24px;overflow:auto;border-radius:inherit;animation:rise .2s ease both}.product-preview-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}@media(max-width:760px){.product-preview-overlay{padding:16px}.product-preview-top{align-items:flex-start;flex-direction:column}}
+
+/* Moroccan Darija guidance above product form controls */
+.product-step-panel .field-help{display:block!important;margin:5px 0 8px;color:var(--muted);font-size:10px;line-height:1.65;font-weight:500;direction:rtl;text-align:right;unicode-bidi:plaintext}
+.product-check-help{width:100%;display:grid;gap:4px;margin-bottom:5px;direction:rtl;text-align:right}
+.product-check-help b{font-size:11px;color:var(--ink)}
+.product-check-help small{font-size:10px;line-height:1.6;color:var(--muted)}
+.product-step-panel .field>input,.product-step-panel .field>select,.product-step-panel .field>textarea{margin-top:0}
