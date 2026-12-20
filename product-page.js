@@ -197,7 +197,7 @@
         $("#relatedGrid").innerHTML=picks.map(p=>{const im=(p.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="relatedCard" href="'+productLink(p)+'"><div class="relatedCardMedia"><img src="'+esc(im)+'" alt="'+esc(p.name)+'" loading="lazy"></div><small>'+esc(p.categories?.name||categoryLabel(product))+"</small><h3>"+esc(p.name)+"</h3><strong>"+money(p.price)+"<span>↗</span></strong></a>";}).join("");
       }
     }
-    const sticky=document.createElement("aside");sticky.className="productStickyBar";sticky.innerHTML='<div class="stickyPrice"><small>'+esc(product.name)+'</small><strong>'+money(product.price)+'</strong></div><button class="htPrimaryButton" type="button"><span>Acheter maintenant</span><b>↗</b></button>';document.body.appendChild(sticky);
+    const sticky=document.createElement("aside");sticky.className="productStickyBar";sticky.innerHTML='<div class="stickyPrice"><small>'+esc(product.name)+'</small><strong>'+money(currentPrice)+'</strong></div><button class="htPrimaryButton" type="button"><span>Acheter maintenant</span><b>↗</b></button>';document.body.appendChild(sticky);
     sticky.querySelector("button").addEventListener("click",()=>openOrder());
     const buyObserver=new IntersectionObserver(entries=>sticky.classList.toggle("visible",!entries[0].isIntersecting),{threshold:.2});buyObserver.observe($("#buyNow"));
     const modal=$("#orderModal"),form=$("#orderForm"),citySelect=$("#orderCity"),error=$("#orderError");
