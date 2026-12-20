@@ -230,7 +230,7 @@
       const submit=$("#orderSubmit");submit.disabled=true;submit.querySelector("span").textContent="Enregistrement en cours…";
       try{
         const phone=digits.startsWith("0")?"+212"+digits.slice(1):digits.startsWith("212")?"+"+digits:"+212"+digits;
-        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:variantGroups?orderCart.map(item=>({product_id:item.product_id,variant_id:item.variant_id,quantity:item.quantity})):[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:[selectedVariant&&!selectedVariantId?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null});
+        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:variantGroups.length?orderCart.map(item=>({product_id:item.product_id,variant_id:item.variant_id,quantity:item.quantity})):[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:[selectedVariant&&!selectedVariantId?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null});
         if(orderError)throw orderError;
         const result=typeof order==="string"?JSON.parse(order):order;
         location.href="order-success.html?order="+encodeURIComponent(result.order_number||"")+"&total="+encodeURIComponent(result.total||0)+"&shipping="+encodeURIComponent(result.shipping_fee||0);
