@@ -9,12 +9,15 @@
   const fallback = {name:params.get("name")||"Produit HIGHEND TECH",price:Number(params.get("price")||0),image:params.get("image")||"",description:params.get("description")||"",category:params.get("category")||""};
   let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", shippingDefault=0, shippingRates=new Map(), storePhone="", currentShippingFee=null;
   const loading=$("#productLoading"), content=$("#productContent"), unavailable=$("#productUnavailable");
+  // Remove the loading node instead of relying only on the HTML hidden attribute;
+  // page CSS/layout rules must never be able to keep the loader visible.
+  function hideLoading(){if(loading){loading.hidden=true;loading.setAttribute("hidden","");loading.style.setProperty("display","none","important");loading.remove();}}
   const safe = value => String(value??"");
   const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=safe(value);};
   const esc = value => safe(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const categoryLabel = product => product.categories?.name || product.categoryName || "SÉLECTION HIGHEND TECH";
   function productLink(p){return "product.html?"+new URLSearchParams({product_id:p.id});}
-  function renderUnavailable(){loading.hidden=true;content.hidden=true;unavailable.hidden=false;}
+  function renderUnavailable(){hideLoading();content.hidden=true;unavailable.hidden=false;}
   function normaliseSpecifications(value){return value && typeof value==="object" ? value : {};}
   try {
     if(window.HT_SUPABASE_READY) await window.HT_SUPABASE_READY;
@@ -36,7 +39,7 @@
     const videoUrl=String(product.specifications.video_url||"").trim();
     if(videoUrl && /^https?:\/\//i.test(videoUrl) && /\.(mp4|webm)(?:[?#].*)?$/i.test(videoUrl)) images.push({type:"video",url:videoUrl,alt:product.name+" — vidéo"});
     if(!images.length) images=[{url:"",alt:product.name}];
-    loading.hidden=true;content.hidden=false;
+    hideLoading();content.hidden=false;
     document.title=(product.seo_title||product.name)+" — HIGHEND TECH";
     const meta=$('meta[name="description"]');if(meta)meta.content=product.seo_description||product.short_description||product.description||"Découvrez ce produit HIGHEND TECH.";
     const og=$('meta[property="og:title"]');if(og)og.content=product.name+" — HIGHEND TECH";
