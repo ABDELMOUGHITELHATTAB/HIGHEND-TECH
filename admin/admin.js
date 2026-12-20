@@ -405,7 +405,7 @@ async function saveProduct(form){
  }
  if(form._htVariantGroups?.length){
   const groups=form._htVariantGroups.map((g,i)=>({name:g.name.trim(),type:g.type||"buttons",sort_order:i,options:g.options.map((o,j)=>({value:o.value,color_hex:o.color_hex||null,image_url:o.image_url||null,sort_order:j}))}));
-  const variants=(form._htVariants||[]).map((v,i)=>({selection_key:v.selection_key||JSON.stringify(v.options.map(o=>[o.group,o.value]).sort()),options:v.options,sku:v.sku||null,price:Number(v.price),compare_at_price:v.compare_at_price===""?null:Number(v.compare_at_price),price_adjustment:Number(v.price_adjustment||0),stock_quantity:Number(v.stock_quantity||0),is_active:!!v.is_active,sort_order:i,image_url:v.image_url||null}));
+  const variants=(form._htVariants||[]).map((v,i)=>({selection_key:v.selection_key||JSON.stringify(v.options.map(o=>[o.group,o.value]).sort()),options:v.options,sku:v.sku||null,price:Math.max(0,Number(f.get("price")||0)+Number(v.price_adjustment||0)),compare_at_price:v.compare_at_price===""?null:Number(v.compare_at_price),price_adjustment:Number(v.price_adjustment||0),stock_quantity:Number(v.stock_quantity||0),is_active:!!v.is_active,sort_order:i,image_url:v.image_url||null}));
   if(variants.some(v=>!Number.isFinite(v.price)||v.price<0||!Number.isInteger(v.stock_quantity)||v.stock_quantity<0))throw new Error("Vérifiez le prix et le stock de chaque combinaison.");
   const saved=await db.rpc("save_product_variant_configuration",{p_product_id:pid,p_configuration:{groups,variants}});
   if(saved.error)throw saved.error;
