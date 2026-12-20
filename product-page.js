@@ -66,8 +66,9 @@
     $("#productBadges").innerHTML=badges.map(([label,cls])=>'<span class="productBadge '+cls+'">'+label+"</span>").join("");
     $("#galleryBadges").innerHTML=badges.slice(0,2).map(([label,cls])=>'<span class="galleryBadge">'+label+"</span>").join("");
     const features=Array.isArray(product.specifications.highlights)?product.specifications.highlights:[];
-    const defaultFeatures=["Sélection HIGHEND TECH","Commande directe et sécurisée","Paiement à la livraison"];
-    $("#productHighlights").innerHTML=(features.length?features:defaultFeatures).slice(0,4).map((x,i)=>'<div class="productHighlight"><i>'+(i+1).toString().padStart(2,"0")+"</i><span>"+esc(x)+"</span></div>").join("");
+    const highlights=$("#productHighlights");
+    highlights.innerHTML=features.slice(0,4).map((x,i)=>'<div class="productHighlight"><i>'+(i+1).toString().padStart(2,"0")+"</i><span>"+esc(x)+"</span></div>").join("");
+    highlights.hidden=!features.length;
     const variants=Array.isArray(product.specifications.variants)?product.specifications.variants:[];
     if(variants.length){$("#variantBlock").hidden=false;$("#variantOptions").innerHTML=variants.map((v,i)=>'<button class="variantOption" type="button" data-variant="'+esc(v)+'">'+esc(v)+"</button>").join("");$("#variantOptions").addEventListener("click",e=>{const b=e.target.closest("[data-variant]");if(!b)return;selectedVariant=b.dataset.variant;$("#variantOptions").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));setText("#variantSelected",selectedVariant);});}
     const faqRows=Array.isArray(product.specifications.faq)?product.specifications.faq.filter(x=>x&&x.question&&x.answer):[];
@@ -112,11 +113,16 @@
       const {data:rates,error:ratesError}=await db.from("shipping_rates").select("city,fee").eq("is_active",true).order("city");
       if(!ratesError)(rates||[]).forEach(r=>shippingRates.set(String(r.city).trim().toLocaleLowerCase("fr"),Number(r.fee)));
     }
-    // Real related products only; no invented demo cards.
-    if(db&&product.id){
-      const {data:related}=await db.from("products").select("id,name,price,compare_at_price,short_description,category_id,product_images(image_url,sort_order,is_primary),categories(name,slug)").eq("status","active").gt("stock_quantity",0).neq("id",product.id).order("created_at",{ascending:false}).limit(12);
-      const categoryId=product.category_id;const picks=(related||[]).sort((a,b)=>Number(b.category_id===categoryId)-Number(a.category_id===categoryId)).slice(0,4);
-      if(picks.length){$("#relatedSection").hidden=false;$("#relatedGrid").innerHTML=picks.map(p=>{const im=(p.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="relatedCard" href="'+productLink(p)+'"><div class="relatedCardMedia"><img src="'+esc(im)+'" alt="'+esc(p.name)+'" loading="lazy"></div><small>'+esc(p.categories?.name||"HIGHEND TECH")+"</small><h3>"+esc(p.name)+"</h3><strong>"+money(p.price)+"<span>↗</span></strong></a>";}).join("");}
+    // Show only active, in-stock products from the exact same category.
+    if(db&&product.id&&product.category_id){
+      const {data:related,error:relatedError}=await db.from("products").select("id,name,price,compare_at_price,short_description,category_id,product_images(image_url,sort_order,is_primary),categories(name,slug)").eq("status","active").eq("category_id",product.category_id).gt("stock_quantity",0).neq("id",product.id).order("created_at",{ascending:false}).limit(4);
+      const picks=relatedError?[]:(related||[]);
+      if(picks.length){
+        const categorySlug=product.categories?.slug;
+        $("#relatedCategoryLink").href=categorySlug?"category.html?slug="+encodeURIComponent(categorySlug):"category.html?view=all";
+        $("#relatedSection").hidden=false;
+        $("#relatedGrid").innerHTML=picks.map(p=>{const im=(p.product_images||[]).slice().sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.sort_order-b.sort_order)[0]?.image_url||"";return '<a class="relatedCard" href="'+productLink(p)+'"><div class="relatedCardMedia"><img src="'+esc(im)+'" alt="'+esc(p.name)+'" loading="lazy"></div><small>'+esc(p.categories?.name||categoryLabel(product))+"</small><h3>"+esc(p.name)+"</h3><strong>"+money(p.price)+"<span>↗</span></strong></a>";}).join("");
+      }
     }
     const sticky=document.createElement("aside");sticky.className="productStickyBar";sticky.innerHTML='<div class="stickyPrice"><small>'+esc(product.name)+'</small><strong>'+money(product.price)+'</strong></div><button class="htPrimaryButton" type="button"><span>Acheter maintenant</span><b>↗</b></button>';document.body.appendChild(sticky);
     sticky.querySelector("button").addEventListener("click",()=>openOrder());
