@@ -332,9 +332,9 @@ async function loadVariantEditor(form,product){
   const variantIds=(vr.data||[]).map(v=>v.id);
   if(variantIds.length){
    const sales=await db.from("order_items").select("variant_id,quantity,orders(status)").in("variant_id",variantIds);
-   if(sales.error)throw sales.error;
    const sold=new Map();
-   for(const item of sales.data||[]){const status=item.orders?.status;if(["confirmed","processing","shipped","delivered"].includes(status))sold.set(item.variant_id,(sold.get(item.variant_id)||0)+Number(item.quantity||0));}
+   if(sales.error)console.warn("[HIGHEND TECH] Variant sales stats unavailable",sales.error);
+   else for(const item of sales.data||[]){const status=item.orders?.status;if(["confirmed","processing","shipped","delivered"].includes(status))sold.set(item.variant_id,(sold.get(item.variant_id)||0)+Number(item.quantity||0));}
    form._htVariants.forEach(v=>v.sold=sold.get(v.id)||0);
   }
  }
