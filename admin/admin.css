@@ -139,3 +139,5 @@ body.dark{--aqua:#83eee8;--aqua-bg:#16383b}
  .product-preview-card{grid-template-columns:1fr}
  .product-preview-card img,.product-preview-placeholder{max-width:240px;margin:auto}
 }
+
+.product-preview-overlay{position:absolute;inset:0;z-index:5;background:var(--surface);padding:24px;overflow:auto;border-radius:inherit;animation:rise .2s ease both}.product-preview-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}@media(max-width:760px){.product-preview-overlay{padding:16px}.product-preview-top{align-items:flex-start;flex-direction:column}}
