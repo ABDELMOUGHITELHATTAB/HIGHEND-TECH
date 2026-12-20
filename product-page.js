@@ -214,6 +214,7 @@
       if(variantGroups.length){setText("#modalProductName",product.name+" · "+orderCart.length+" combinaison(s)");setText("#modalProductPrice",money(subtotal));}
     }
     function openOrder(){
+      if(!variantGroups.length&&variants.length&&!selectedVariant){$("#variantBlock").scrollIntoView({behavior:"smooth",block:"center"});$("#variantOptions").classList.add("needsChoice");setTimeout(()=>$("#variantOptions").classList.remove("needsChoice"),1200);return;}
       if(variantGroups.length){
         if(!orderCart.length){
           if(!selectedVariantRecord)return;
