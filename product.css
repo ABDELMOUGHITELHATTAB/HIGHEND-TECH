@@ -197,3 +197,76 @@
  .productStickyBar{padding:9px 4%;gap:10px}
  .productStickyBar button{min-height:51px;width:59%;font-size:13px}
 }
+
+/* Keep the product-page header visually identical to the official storefront header. */
+.productPage .productHeader{
+  height:86px;
+  min-height:86px;
+  padding:0 6.5%;
+  display:grid;
+  grid-template-columns:1fr minmax(250px,440px) 1fr;
+  align-items:center;
+  gap:30px;
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 8px 28px rgba(23,29,70,.045);
+  backdrop-filter:blur(16px);
+}
+.productPage .productHeader .logo img{width:220px;height:67px;object-fit:contain}
+.productPage .productHeader .headerSearch{
+  grid-column:auto;
+  grid-row:auto;
+  display:flex;
+  position:static;
+  width:auto;
+  max-width:none;
+  height:44px;
+  padding:0 8px 0 15px;
+  border:1px solid rgba(23,29,70,.16);
+  border-radius:999px;
+  background:#f7f8fc;
+  gap:10px;
+}
+.productPage .productHeader .headerSearch>span{color:#283981;font-size:21px}
+.productPage .productHeader .headerSearch input{min-width:0;flex:1;background:none;border:0;outline:0;color:#161d49;font-size:12px}
+.productPage .productHeader .headerSearch input::placeholder{color:#8a91a8}
+.productPage .productHeader .headerSearch button{height:36px;padding:0 16px;border:0;border-radius:999px;background:#161d49;color:#fff;font-size:11px;font-weight:700}
+.productPage .productHeader .headerActions{display:flex;justify-content:flex-end}
+.productPage .productHeader .whatsappBtn{
+  height:44px;
+  padding:0 17px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border:1px solid #1fb85a;
+  border-radius:999px;
+  background:#1fb85a;
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.02em;
+  box-shadow:0 8px 20px rgba(31,184,90,.16);
+}
+.productPage .productHeader .whatsappBtn:hover{background:#169b49;color:#fff;transform:translateY(-2px)}
+.productPage .productHeader .whatsappIcon{width:19px;height:19px;flex:none;color:currentColor}
+@media(max-width:1000px){
+ .productPage .productHeader{padding:0 4%;grid-template-columns:1fr minmax(200px,360px) 1fr;gap:20px}
+ .productPage .productHeader .logo img{width:185px}
+}
+@media(max-width:760px){
+ .productPage .productHeader{height:auto;min-height:76px;padding:10px 4%;grid-template-columns:1fr auto;gap:10px}
+ .productPage .productHeader .logo img{width:145px;height:auto}
+ .productPage .productHeader .headerActions{grid-column:2;grid-row:1}
+ .productPage .productHeader .whatsappBtn{height:40px;padding:0 14px;font-size:10px}
+ .productPage .productHeader .headerSearch{
+  grid-column:1/-1;grid-row:2;display:flex;position:static;width:100%;max-width:none;height:42px;
+ }
+ .productPage .productHeader:focus-within .headerSearch{display:flex;position:static;top:auto;left:auto;right:auto;background:#f7f8fc;padding:0 8px 0 13px}
+}
+@media(max-width:480px){
+ .productPage .productHeader{padding:10px 4%;gap:9px}
+ .productPage .productHeader .logo img{width:145px}
+ .productPage .productHeader .whatsappBtn{height:38px;padding:0 11px;font-size:9px}
+ .productPage .productHeader .headerSearch{height:40px}
+}
