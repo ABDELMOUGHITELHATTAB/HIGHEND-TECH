@@ -7,7 +7,7 @@
   const productId = params.get("product_id");
   const cities = ["Agadir","Al Hoceïma","Azrou","Beni Mellal","Berkane","Berrechid","Casablanca","Chefchaouen","Dakhla","El Jadida","Errachidia","Essaouira","Fès","Fnideq","Guelmim","Ifrane","Kenitra","Khémisset","Khouribga","Ksar El Kebir","Laâyoune","Larache","Marrakech","Meknès","Mohammedia","Nador","Ouarzazate","Oujda","Rabat","Safi","Salé","Sefrou","Settat","Sidi Kacem","Sidi Slimane","Tanger","Taourirt","Taroudant","Taza","Témara","Tétouan"];
   const fallback = {name:params.get("name")||"Produit HIGHEND TECH",price:Number(params.get("price")||0),image:params.get("image")||"",description:params.get("description")||"",category:params.get("category")||""};
-  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", selectedVariantId=null, selectedVariantRecord=null, variantGroups=[], availableVariants=[], currentPrice=0, currentComparePrice=0, shippingDefault=0, shippingRates=new Map(), storePhone="", currentShippingFee=null;
+  let product=null, images=[], activeImage=0, quantity=1, selectedVariant="", selectedVariantId=null, selectedVariantRecord=null, variantGroups=[], availableVariants=[], currentPrice=0, currentComparePrice=0, shippingDefault=0, shippingRates=new Map(), storePhone="", currentShippingFee=null, orderCart=[];
   const loading=$("#productLoading"), content=$("#productContent"), unavailable=$("#productUnavailable");
   // Remove the loading node instead of relying only on the HTML hidden attribute;
   // page CSS/layout rules must never be able to keep the loader visible.
@@ -112,7 +112,32 @@
          variantOptionsEl.addEventListener("click",e=>{const b=e.target.closest("[data-variant-value]");if(!b)return;selectedOptions[b.dataset.groupId]=b.dataset.variantValue;variantOptionsEl.querySelectorAll(".variantChoiceHeading").forEach((el,i)=>{el.querySelector("small").textContent=selectedOptions[variantGroups[i].id]||"";});applySelectedVariant();});applySelectedVariant();
        }
      }else if(variants.length){variantBlock.hidden=false;variantOptionsEl.innerHTML=variants.map(v=>'<button class="variantOption" type="button" data-variant="'+esc(v)+'">'+esc(v)+"</button>").join("");variantOptionsEl.addEventListener("click",e=>{const b=e.target.closest("[data-variant]");if(!b)return;selectedVariant=b.dataset.variant;variantOptionsEl.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));setText("#variantSelected",selectedVariant);});}
-     const faqRows=Array.isArray(product.specifications.faq)?product.specifications.faq.filter(x=>x&&x.question&&x.answer):[];
+     if(variantGroups.length){
+      const cartPanel=document.createElement("section");cartPanel.className="variantCartPanel";cartPanel.id="variantCartPanel";
+      cartPanel.innerHTML='<div class="variantCartHead"><div><b>Votre sélection</b><small>Ajoutez plusieurs combinaisons à la même commande.</small></div><strong id="variantCartCount">0 article</strong></div><button type="button" class="variantCartAdd" id="variantCartAdd">＋ Ajouter cette combinaison</button><div id="variantCartLines" class="variantCartLines"></div>';
+      variantBlock.insertAdjacentElement("afterend",cartPanel);
+      function renderVariantCart(){
+        $("#variantCartCount").textContent=orderCart.reduce((n,x)=>n+x.quantity,0)+" article(s)";
+        $("#variantCartLines").innerHTML=orderCart.map((item,i)=>'<div class="variantCartLine"><div><b>'+esc(item.label)+'</b><small>'+money(item.price)+' · '+item.quantity+' unité(s)</small></div><div class="variantCartActions"><button type="button" data-cart-minus="'+i+'">−</button><button type="button" data-cart-plus="'+i+'">+</button><button type="button" data-cart-remove="'+i+'" aria-label="Retirer">×</button></div></div>').join("");
+      }
+      $("#variantCartAdd").addEventListener("click",()=>{
+        if(!selectedVariantRecord){toast("Choisissez une combinaison disponible.",true);return;}
+        const found=orderCart.find(x=>x.variant_id===selectedVariantRecord.id);
+        if(found){if(found.quantity>=Number(selectedVariantRecord.stock_quantity)){toast("La quantité disponible pour cette combinaison est atteinte.",true);return;}found.quantity++;}
+        else orderCart.push({product_id:product.id,variant_id:selectedVariantRecord.id,quantity:1,price:Number(selectedVariantRecord.price),label:selectedVariant,sku:selectedVariantRecord.sku||null});
+        renderVariantCart();toast("Combinaison ajoutée à votre sélection.");
+      });
+      $("#variantCartLines").addEventListener("click",e=>{
+        const b=e.target.closest("[data-cart-minus],[data-cart-plus],[data-cart-remove]");if(!b)return;
+        const i=Number(b.dataset.cartMinus??b.dataset.cartPlus??b.dataset.cartRemove),item=orderCart[i];if(!item)return;
+        if(b.hasAttribute("data-cart-remove"))orderCart.splice(i,1);
+        else if(b.hasAttribute("data-cart-minus")){item.quantity--;if(item.quantity<=0)orderCart.splice(i,1);}
+        else{const v=availableVariants.find(x=>x.id===item.variant_id);if(item.quantity>=Number(v?.stock_quantity||0)){toast("Stock maximum atteint.");return;}item.quantity++;}
+        renderVariantCart();
+      });
+      renderVariantCart();
+    }
+    const faqRows=Array.isArray(product.specifications.faq)?product.specifications.faq.filter(x=>x&&x.question&&x.answer):[];
     if(faqRows.length){$("#faqTab").hidden=false;$("#productFaq").innerHTML=faqRows.map(x=>'<details class="faqItem"><summary>'+esc(x.question)+'<span>＋</span></summary><p>'+esc(x.answer)+'</p></details>').join("");}
     const specRows=Array.isArray(product.specifications.details)?product.specifications.details:[];
     const compatibility=Array.isArray(product.compatibility)?product.compatibility:[];
@@ -172,19 +197,29 @@
     const cityList=[...new Set([...cities,...Array.from(shippingRates.keys()).map(x=>x.replace(/\b\p{L}/gu,c=>c.toLocaleUpperCase("fr")))])].sort((a,b)=>a.localeCompare(b,"fr"));
     citySelect.innerHTML='<option value="">Choisissez votre ville</option>'+cityList.map(c=>'<option value="'+esc(c)+'">'+esc(c)+"</option>").join("");
     function updateOrderTotal(){
-      const subtotal=currentPrice*quantity,city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(shippingDefault>0?shippingDefault:null));
-      currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",quantity);
+      const subtotal=variantGroups.length?orderCart.reduce((sum,item)=>sum+item.price*item.quantity,0):currentPrice*quantity;
+      const totalQuantity=variantGroups.length?orderCart.reduce((sum,item)=>sum+item.quantity,0):quantity;
+      const city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(shippingDefault>0?shippingDefault:null));
+      currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",totalQuantity);
+      if(variantGroups.length){setText("#modalProductName",product.name+" · "+orderCart.length+" combinaison(s)");setText("#modalProductPrice",money(subtotal));}
     }
     function openOrder(){
-      if(variantGroups.length&&!selectedVariantRecord)return;if(!variantGroups.length&&!Number(product.stock_quantity||0)){return;}
-      if(variants.length&&!selectedVariant){$("#variantBlock").scrollIntoView({behavior:"smooth",block:"center"});$("#variantOptions").classList.add("needsChoice");setTimeout(()=>$("#variantOptions").classList.remove("needsChoice"),1200);return;}
-      setText("#modalProductName",product.name+(selectedVariant?" · "+selectedVariant:""));setText("#modalProductPrice",money(currentPrice));$("#modalProductImage").src=images[0]?.url||"";
+      if(variantGroups.length){
+        if(!orderCart.length){
+          if(!selectedVariantRecord)return;
+          orderCart.push({product_id:product.id,variant_id:selectedVariantRecord.id,quantity:1,price:Number(selectedVariantRecord.price),label:selectedVariant,sku:selectedVariantRecord.sku||null});
+          const counter=$("#variantCartCount");if(counter)counter.textContent="1 article(s)";
+          const lines=$("#variantCartLines");if(lines)lines.innerHTML='<div class="variantCartLine"><div><b>'+esc(selectedVariant)+'</b><small>'+money(currentPrice)+' · 1 unité(s)</small></div></div>';
+        }
+      }else if(!Number(product.stock_quantity||0))return;
+      setText("#modalProductName",variantGroups.length?product.name+" · "+orderCart.length+" combinaison(s)":product.name+(selectedVariant?" · "+selectedVariant:""));
+      setText("#modalProductPrice",money(currentPrice));$("#modalProductImage").src=images[0]?.url||"";
       error.textContent="";form.reset();quantity=1;citySelect.value="";updateOrderTotal();modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("orderOpen");setTimeout(()=>form.elements.fullName.focus(),80);
     }
     function closeOrder(){modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.classList.remove("orderOpen");}
     $("#buyNow").addEventListener("click",openOrder);modal.querySelectorAll("[data-close-order]").forEach(el=>el.addEventListener("click",closeOrder));
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeOrder();});
-    $("#modalQtyMinus").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);updateOrderTotal();});$("#modalQtyPlus").addEventListener("click",()=>{quantity=Math.min(50,quantity+1);updateOrderTotal();});
+    $("#modalQtyMinus").addEventListener("click",()=>{if(variantGroups.length){const last=orderCart[orderCart.length-1];if(last)last.quantity=Math.max(1,last.quantity-1);}else quantity=Math.max(1,quantity-1);updateOrderTotal();});$("#modalQtyPlus").addEventListener("click",()=>{if(variantGroups.length){const last=orderCart[orderCart.length-1],v=availableVariants.find(x=>x.id===last?.variant_id);if(last&&last.quantity<Number(v?.stock_quantity||0))last.quantity++;else if(last)toast("Stock maximum atteint.");}else quantity=Math.min(50,quantity+1);updateOrderTotal();});
     citySelect.addEventListener("change",updateOrderTotal);
     form.addEventListener("submit",async e=>{
       e.preventDefault();error.textContent="";
@@ -195,7 +230,7 @@
       const submit=$("#orderSubmit");submit.disabled=true;submit.querySelector("span").textContent="Enregistrement en cours…";
       try{
         const phone=digits.startsWith("0")?"+212"+digits.slice(1):digits.startsWith("212")?"+"+digits:"+212"+digits;
-        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:[{product_id:product.id,variant_id:selectedVariantId,quantity}],p_customer_email:null,p_customer_note:[selectedVariant&&!selectedVariantId?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null});
+        const {data:order,error:orderError}=await db.rpc("submit_cod_order",{p_customer_name:fullName,p_customer_phone:phone,p_shipping_city:city,p_shipping_address:address,p_items:variantGroups?orderCart.map(item=>({product_id:item.product_id,variant_id:item.variant_id,quantity:item.quantity})):[{product_id:product.id,quantity}],p_customer_email:null,p_customer_note:[selectedVariant&&!selectedVariantId?"Option : "+selectedVariant:"",String(data.get("note")||"").trim()].filter(Boolean).join(" | ")||null});
         if(orderError)throw orderError;
         const result=typeof order==="string"?JSON.parse(order):order;
         location.href="order-success.html?order="+encodeURIComponent(result.order_number||"")+"&total="+encodeURIComponent(result.total||0)+"&shipping="+encodeURIComponent(result.shipping_fee||0);
