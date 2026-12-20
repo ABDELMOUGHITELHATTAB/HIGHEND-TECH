@@ -12,6 +12,7 @@
   // Remove the loading node instead of relying only on the HTML hidden attribute;
   // page CSS/layout rules must never be able to keep the loader visible.
   function hideLoading(){if(loading){loading.hidden=true;loading.setAttribute("hidden","");loading.style.setProperty("display","none","important");loading.remove();}}
+  const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timed out")),ms))]);
   const safe = value => String(value??"");
   const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=safe(value);};
   const esc = value => safe(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -20,10 +21,11 @@
   function renderUnavailable(){hideLoading();content.hidden=true;unavailable.hidden=false;}
   function normaliseSpecifications(value){return value && typeof value==="object" ? value : {};}
   try {
-    if(window.HT_SUPABASE_READY) await window.HT_SUPABASE_READY;
+    // Do not block product rendering on the unrelated store-settings readiness query.
+    // HT_SUPABASE is created synchronously by supabase-client.js before this script runs.
     const db=window.HT_SUPABASE;
     if(productId && db){
-      const {data,error}=await db.from("products").select("*,categories(name,slug),product_images(id,image_url,alt_text,sort_order,is_primary)").eq("id",productId).eq("status","active").maybeSingle();
+      const {data,error}=await withTimeout(db.from("products").select("*,categories(name,slug),product_images(id,image_url,alt_text,sort_order,is_primary)").eq("id",productId).eq("status","active").maybeSingle(),12000,"Product request");
       if(error) throw error;
       if(!data) return renderUnavailable();
       product=data;
