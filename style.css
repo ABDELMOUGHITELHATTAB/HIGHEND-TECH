@@ -495,7 +495,7 @@ body:before{opacity:.035;mix-blend-mode:multiply}
 @media(max-width:700px){.photo{height:clamp(190px,54vw,260px)!important;border-radius:19px!important}.photo img{width:78%!important;height:76%!important}}
 
 /* V20 — Aqua Splash accents + refined visible tech frame */
-:root{--aqua:#28bfc2;--aqua-soft:rgba(40,191,194,.14)}
+:root{--aqua:#b9944b;--aqua-soft:rgba(185,148,75,.14)}
 /* The product frame is a real CSS treatment, not an image. */
 .photo{
   border:1px solid rgba(40,57,129,.10)!important;
@@ -507,10 +507,10 @@ body:before{opacity:.035;mix-blend-mode:multiply}
   background:
     linear-gradient(#c6a15b,#c6a15b) left top/25px 2px no-repeat,
     linear-gradient(#c6a15b,#c6a15b) left top/2px 25px no-repeat,
-    linear-gradient(#28bfc2,#28bfc2) right top/25px 2px no-repeat,
-    linear-gradient(#28bfc2,#28bfc2) right top/2px 25px no-repeat,
-    linear-gradient(#28bfc2,#28bfc2) left bottom/25px 2px no-repeat,
-    linear-gradient(#28bfc2,#28bfc2) left bottom/2px 25px no-repeat,
+    linear-gradient(#b9944b,#b9944b) right top/25px 2px no-repeat,
+    linear-gradient(#b9944b,#b9944b) right top/2px 25px no-repeat,
+    linear-gradient(#b9944b,#b9944b) left bottom/25px 2px no-repeat,
+    linear-gradient(#b9944b,#b9944b) left bottom/2px 25px no-repeat,
     linear-gradient(#c6a15b,#c6a15b) right bottom/25px 2px no-repeat,
     linear-gradient(#c6a15b,#c6a15b) right bottom/2px 25px no-repeat,
     radial-gradient(ellipse at 50% 78%,rgba(40,57,129,.12),transparent 48%),
@@ -520,19 +520,19 @@ body:before{opacity:.035;mix-blend-mode:multiply}
 }
 .photo:after{
   left:34%!important;right:34%!important;bottom:12%!important;height:3px!important;
-  background:linear-gradient(90deg,transparent,#28bfc2 25%,#d6a94d 75%,transparent)!important;
+  background:linear-gradient(90deg,transparent,#b9944b 25%,#d6a94d 75%,transparent)!important;
   opacity:.55!important;transition:left .45s ease,right .45s ease,opacity .45s ease,box-shadow .45s ease!important;
 }
 .product:hover .photo{
-  border-color:rgba(40,191,194,.32)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 16px 34px rgba(22,29,73,.09),0 0 0 3px rgba(40,191,194,.045)!important;
+  border-color:rgba(185,148,75,.32)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 16px 34px rgba(22,29,73,.09),0 0 0 3px rgba(185,148,75,.045)!important;
 }
-.product:hover .photo:before{inset:6px!important;opacity:1;filter:drop-shadow(0 0 5px rgba(40,191,194,.12))}
-.product:hover .photo:after{left:25%!important;right:25%!important;opacity:1!important;box-shadow:0 0 15px rgba(40,191,194,.22)!important}
+.product:hover .photo:before{inset:6px!important;opacity:1;filter:drop-shadow(0 0 5px rgba(185,148,75,.12))}
+.product:hover .photo:after{left:25%!important;right:25%!important;opacity:1!important;box-shadow:0 0 15px rgba(185,148,75,.22)!important}
 .product:hover .photo label{background:var(--aqua)!important;color:#fff!important;border-color:var(--aqua)!important}
 .product:hover .photo .add{background:var(--aqua)!important;color:#fff!important;border-color:var(--aqua)!important;transform:translateY(-2px) rotate(45deg)!important}
 /* Small aqua details create energy without recolouring large surfaces. */
-.prodInfo small{font-size:10px!important;letter-spacing:.11em;color:#28bfc2!important}
+.prodInfo small{font-size:10px!important;letter-spacing:.11em;color:#b9944b!important}
 .prodInfo h3{font-size:clamp(15px,1.25vw,18px)!important;font-weight:750!important}
 .prodInfo>b{font-size:clamp(16px,1.35vw,19px)!important}
 .product>p{font-size:13px!important;line-height:1.55}
@@ -546,13 +546,13 @@ body:before{opacity:.035;mix-blend-mode:multiply}
 
 /* V21 — Aqua Splash spotlight treatment for the featured product slide */
 :root{
-  --aqua:#28bfc2;
-  --aqua-bright:#83eee8;
-  --aqua-soft:rgba(40,191,194,.32);
+  --aqua:#b9944b;
+  --aqua-bright:#e0c98f;
+  --aqua-soft:rgba(185,148,75,.32);
 }
 .featuredProduct{
   background:
-    radial-gradient(ellipse 34% 48% at 73% 48%, rgba(40,191,194,.34) 0%, rgba(40,191,194,.16) 35%, transparent 76%),
+    radial-gradient(ellipse 34% 48% at 73% 48%, rgba(185,148,75,.34) 0%, rgba(185,148,75,.16) 35%, transparent 76%),
     radial-gradient(ellipse at 72% 48%,#202d58 0%,#101a32 28%,#0a0e19 62%,#080a10 100%);
 }
 .featuredVisual{isolation:isolate}
@@ -565,7 +565,7 @@ body:before{opacity:.035;mix-blend-mode:multiply}
   border-radius:50%;
   left:50%;top:49%;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle,rgba(91,222,218,.28) 0%,rgba(40,191,194,.19) 27%,rgba(40,191,194,.07) 52%,transparent 72%);
+  background:radial-gradient(circle,rgba(91,222,218,.28) 0%,rgba(185,148,75,.19) 27%,rgba(185,148,75,.07) 52%,transparent 72%);
   filter:blur(13px);
   pointer-events:none;
   animation:aquaSpotPulse 5.8s ease-in-out infinite;
@@ -578,7 +578,7 @@ body:before{opacity:.035;mix-blend-mode:multiply}
   height:80%;
   left:50%;top:8%;
   transform:translateX(-50%);
-  background:linear-gradient(180deg,rgba(111,231,224,.12),rgba(40,191,194,.035) 48%,transparent 85%);
+  background:linear-gradient(180deg,rgba(111,231,224,.12),rgba(185,148,75,.035) 48%,transparent 85%);
   clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
   filter:blur(23px);
   pointer-events:none;
@@ -586,22 +586,22 @@ body:before{opacity:.035;mix-blend-mode:multiply}
 }
 .featuredImageFrame{z-index:2}
 .featuredImageFrame:before{
-  background:radial-gradient(circle,rgba(131,238,232,.28),rgba(40,191,194,.09) 42%,transparent 72%);
+  background:radial-gradient(circle,rgba(224,201,143,.28),rgba(185,148,75,.09) 42%,transparent 72%);
 }
 .featuredEyebrow{color:var(--aqua-bright)}
-.featuredEyebrow>span{background:var(--aqua-bright);box-shadow:0 0 12px rgba(131,238,232,.55)}
-.featuredKicker{color:#8ed9c1}
-.heroTitleDot{color:var(--aqua-bright);text-shadow:0 0 22px rgba(131,238,232,.48)}
+.featuredEyebrow>span{background:var(--aqua-bright);box-shadow:0 0 12px rgba(224,201,143,.55)}
+.featuredKicker{color:#c6a15b}
+.heroTitleDot{color:var(--aqua-bright);text-shadow:0 0 22px rgba(224,201,143,.48)}
 .featuredMeta span:first-child{color:var(--aqua-bright)}
-.heroSideNote i,.heroRightLine{background:var(--aqua-bright);box-shadow:0 0 12px rgba(131,238,232,.45)}
+.heroSideNote i,.heroRightLine{background:var(--aqua-bright);box-shadow:0 0 12px rgba(224,201,143,.45)}
 .featuredButton{
   background:var(--aqua);
   color:#f7fffc;
-  box-shadow:0 0 30px rgba(40,191,194,.30);
+  box-shadow:0 0 30px rgba(185,148,75,.30);
 }
-.featuredButton:hover{background:#20aeb2;box-shadow:0 14px 45px rgba(40,191,194,.42)}
+.featuredButton:hover{background:#20aeb2;box-shadow:0 14px 45px rgba(185,148,75,.42)}
 .heroExplore span{color:var(--aqua-bright)}
-.heroPrice{border-left-color:var(--aqua-bright);background:linear-gradient(90deg,rgba(40,191,194,.22),transparent)}
+.heroPrice{border-left-color:var(--aqua-bright);background:linear-gradient(90deg,rgba(185,148,75,.22),transparent)}
 .heroPrice strong i{color:var(--aqua-bright)}
 .heroScrollCue b,.heroScrollCue:hover{color:var(--aqua-bright)}
 @keyframes aquaSpotPulse{
@@ -611,7 +611,7 @@ body:before{opacity:.035;mix-blend-mode:multiply}
 @media(max-width:850px){
   .featuredProduct{
     background:
-      radial-gradient(ellipse 75% 30% at 50% 65%,rgba(40,191,194,.28),transparent 76%),
+      radial-gradient(ellipse 75% 30% at 50% 65%,rgba(185,148,75,.28),transparent 76%),
       radial-gradient(ellipse at 72% 48%,#202d58 0%,#101a32 28%,#0a0e19 62%,#080a10 100%);
   }
   .featuredVisual:before{width:min(82vw,440px);height:min(82vw,440px)}
@@ -720,9 +720,9 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
   --cyan:#d6a94d;
   --acid:#d6a94d;
   --gold:#d6a94d;
-  --aqua:#28bfc2;
-  --aqua-bright:#83eee8;
-  --aqua-soft:rgba(40,191,194,.14);
+  --aqua:#b9944b;
+  --aqua-bright:#e0c98f;
+  --aqua-soft:rgba(185,148,75,.14);
 }
 .categoryBar{
   background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(245,247,253,.48))!important;
@@ -736,7 +736,7 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
   background:
     radial-gradient(ellipse at 14% 0%,rgba(255,255,255,.92),transparent 32%),
     radial-gradient(ellipse at 80% 110%,rgba(214,169,77,.14),transparent 35%),
-    radial-gradient(ellipse at 48% 120%,rgba(40,191,194,.075),transparent 38%),
+    radial-gradient(ellipse at 48% 120%,rgba(185,148,75,.075),transparent 38%),
     linear-gradient(112deg,transparent 18%,rgba(255,255,255,.64) 43%,transparent 61%);
   filter:blur(10px);opacity:1;
 }
@@ -776,21 +776,21 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
 
 
 /* HIGHEND TECH — balanced Aqua Splash refinement */
-:root{--aqua:#28bfc2;--aqua-bright:#83eee8;--aqua-soft:rgba(40,191,194,.16);--aqua-glow:rgba(40,191,194,.28)}
+:root{--aqua:#b9944b;--aqua-bright:#e0c98f;--aqua-soft:rgba(185,148,75,.16);--aqua-glow:rgba(185,148,75,.28)}
 .ht-arrow{display:inline-block;width:.72em;height:.72em;position:relative;vertical-align:-.02em;margin-left:.18em;color:currentColor;flex:none}
 .ht-arrow:before{content:"";position:absolute;width:72%;height:1.6px;background:currentColor;right:0;top:1px;transform:rotate(-45deg);transform-origin:right center;border-radius:2px}
 .ht-arrow:after{content:"";position:absolute;width:34%;height:34%;right:0;top:0;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor}
 /* Aqua is a visible interaction colour, not a competing base colour. */
-.featuredProduct:after{border-color:rgba(40,191,194,.24);box-shadow:0 0 0 55px rgba(40,191,194,.055),0 0 0 110px rgba(40,191,194,.035),0 0 145px rgba(40,191,194,.16)}
-.featuredProduct:before{background:linear-gradient(110deg,transparent 42%,rgba(40,191,194,.09) 68%,transparent 88%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(40,191,194,.045) 120px),repeating-linear-gradient(0deg,transparent 0 119px,rgba(40,191,194,.035) 120px)}
-.featuredButton{border:1px solid rgba(131,238,232,.52);background:linear-gradient(115deg,#28bfc2,#83eee8);color:#09202b;box-shadow:0 8px 28px rgba(40,191,194,.22),inset 0 1px 0 rgba(255,255,255,.35)}
-.featuredButton:hover{background:linear-gradient(115deg,#36d0d0,#a0f5ef);box-shadow:0 14px 42px rgba(40,191,194,.38)}
-.product:hover .photo{box-shadow:0 12px 36px rgba(40,191,194,.15)}
-.product:hover .photo label,.product:hover .photo .add{box-shadow:0 0 0 4px rgba(40,191,194,.13),0 7px 22px rgba(40,191,194,.22)}
-.miniCatGrid a:hover{border-color:rgba(40,191,194,.58);box-shadow:0 12px 34px rgba(40,191,194,.13)}
+.featuredProduct:after{border-color:rgba(185,148,75,.24);box-shadow:0 0 0 55px rgba(185,148,75,.055),0 0 0 110px rgba(185,148,75,.035),0 0 145px rgba(185,148,75,.16)}
+.featuredProduct:before{background:linear-gradient(110deg,transparent 42%,rgba(185,148,75,.09) 68%,transparent 88%),repeating-linear-gradient(90deg,transparent 0 119px,rgba(185,148,75,.045) 120px),repeating-linear-gradient(0deg,transparent 0 119px,rgba(185,148,75,.035) 120px)}
+.featuredButton{border:1px solid rgba(224,201,143,.52);background:linear-gradient(115deg,#b9944b,#e0c98f);color:#09202b;box-shadow:0 8px 28px rgba(185,148,75,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.featuredButton:hover{background:linear-gradient(115deg,#36d0d0,#a0f5ef);box-shadow:0 14px 42px rgba(185,148,75,.38)}
+.product:hover .photo{box-shadow:0 12px 36px rgba(185,148,75,.15)}
+.product:hover .photo label,.product:hover .photo .add{box-shadow:0 0 0 4px rgba(185,148,75,.13),0 7px 22px rgba(185,148,75,.22)}
+.miniCatGrid a:hover{border-color:rgba(185,148,75,.58);box-shadow:0 12px 34px rgba(185,148,75,.13)}
 .miniIcon{color:var(--aqua-bright)}
-.campaignVisual{border-color:rgba(40,191,194,.35)}
-.campaignBtn:hover,.aiCopy>a:hover,.footerWhatsApp:hover{box-shadow:0 8px 28px rgba(40,191,194,.22)}
+.campaignVisual{border-color:rgba(185,148,75,.35)}
+.campaignBtn:hover,.aiCopy>a:hover,.footerWhatsApp:hover{box-shadow:0 8px 28px rgba(185,148,75,.22)}
 .siteFooter .footerColumn a:hover{color:var(--aqua-bright)}
 @media(max-width:760px){html,body{max-width:100%;overflow-x:clip}.featuredProduct,.campaignSlide,.shippingSlide,.aiSection,.siteFooter{max-width:100%;min-width:0}.featuredCopy h1,.campaignCopy h2,.shippingCopy h2,.aiCopy h2{overflow-wrap:anywhere;word-break:normal}}
 
@@ -842,3 +842,83 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
  #featuredCategoryGrid[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:100%}
  #featuredCategoryGrid[data-count="2"],#featuredCategoryGrid[data-count="3"],#featuredCategoryGrid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Database-driven promotion cards: no placeholder product imagery or fake prices. */
+.offerVisualMark{font:700 76px 'Space Grotesk',sans-serif;letter-spacing:-.12em;color:rgba(232,237,255,.82);text-shadow:0 0 34px rgba(185,148,75,.28);transform:translateX(-4px)}
+.offerCard .offerDescription{display:block;color:#aab4c6;font:400 11px/1.7 'DM Sans',sans-serif;min-height:38px}
+.offerCard .offerCoupon{display:block;margin-top:10px!important;color:#9aa8bd;font:500 10px 'DM Mono',monospace}
+.offerCard .offerCoupon b{font-size:11px}
+
+
+/* V25 — Royal Blue & Gold only: remove Aqua Splash and soften product presentation. */
+:root{
+  --aqua:#b9944b;--aqua-bright:#d8bd82;--aqua-soft:rgba(185,148,75,.16);--aqua-glow:rgba(185,148,75,.22);
+}
+.featuredProduct{
+  background:
+    radial-gradient(ellipse 34% 48% at 73% 48%,rgba(185,148,75,.16) 0%,rgba(185,148,75,.07) 38%,transparent 76%),
+    radial-gradient(ellipse at 72% 48%,#202d58 0%,#101a32 28%,#0a0e19 62%,#080a10 100%)!important;
+}
+.featuredVisual:before{
+  background:radial-gradient(circle,rgba(216,189,130,.20) 0%,rgba(185,148,75,.09) 35%,transparent 72%)!important;
+  animation:goldSpotPulse 6.2s ease-in-out infinite!important;
+}
+.featuredVisual:after{
+  background:linear-gradient(180deg,rgba(216,189,130,.09),rgba(185,148,75,.025) 48%,transparent 85%)!important;
+}
+.featuredEyebrow,.featuredMeta span:first-child,.heroTitleDot,.heroExplore span,.heroPrice strong i,.heroScrollCue b,.heroScrollCue:hover{
+  color:#d8bd82!important;
+}
+.featuredEyebrow>span,.heroSideNote i,.heroRightLine{
+  background:#d8bd82!important;box-shadow:0 0 12px rgba(216,189,130,.28)!important;
+}
+.featuredKicker{color:#b9944b!important}
+.featuredButton{
+  background:linear-gradient(115deg,#b9944b,#e0c98f)!important;
+  color:#11182d!important;border:1px solid rgba(255,255,255,.32)!important;
+  border-radius:16px!important;box-shadow:0 10px 28px rgba(185,148,75,.19)!important;
+}
+.featuredButton:hover{background:linear-gradient(115deg,#a98238,#d6b975)!important;box-shadow:0 15px 34px rgba(185,148,75,.25)!important}
+.heroPrice{border-left-color:#d8bd82!important;background:linear-gradient(90deg,rgba(185,148,75,.15),transparent)!important}
+@keyframes goldSpotPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.96)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.04)}}
+.photo,.photo:before,.photo img,.product,.offerCard,.packCard{
+  border-radius:20px!important;
+}
+.photo{overflow:hidden!important}
+.photo:before{border-radius:15px!important}
+.photo:after{background:linear-gradient(90deg,transparent,#b9944b 28%,#283981 72%,transparent)!important}
+.photo label{border-radius:9px!important}
+.product{border-radius:24px!important;padding:11px!important}
+.product:hover .photo{border-color:rgba(185,148,75,.32)!important;box-shadow:inset 0 0 0 1px #fff,0 16px 34px rgba(22,29,73,.09),0 0 0 3px rgba(185,148,75,.045)!important}
+.product:hover .photo:before{filter:drop-shadow(0 0 5px rgba(185,148,75,.12))!important}
+.product:hover .photo:after{box-shadow:0 0 15px rgba(185,148,75,.18)!important}
+.product:hover .photo label,.product:hover .photo .add{background:#b9944b!important;color:#11182d!important;border-color:#b9944b!important}
+.prodInfo small{color:#9b7a3c!important}
+.prodInfo h3{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.035em!important}
+.prodInfo>b{color:#e0c98f!important;font-family:'Space Grotesk',sans-serif!important}
+.product>p{color:#aeb7ca!important}
+.offerImage,.offerImage img,.campaignVisual,.campaignVisual img,.packCard>img{border-radius:20px!important}
+@media(max-width:700px){
+  .product{border-radius:19px!important}
+  .photo{border-radius:17px!important}
+}
+
+/* Final palette cleanup: no mint/teal surfaces remain in the storefront. */
+.photo:before{
+  background:
+    linear-gradient(#c6a15b,#c6a15b) left top/25px 2px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) left top/2px 25px no-repeat,
+    linear-gradient(#283981,#283981) right top/25px 2px no-repeat,
+    linear-gradient(#283981,#283981) right top/2px 25px no-repeat,
+    linear-gradient(#283981,#283981) left bottom/25px 2px no-repeat,
+    linear-gradient(#283981,#283981) left bottom/2px 25px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) right bottom/25px 2px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) right bottom/2px 25px no-repeat,
+    radial-gradient(ellipse at 50% 78%,rgba(40,57,129,.12),transparent 48%),
+    radial-gradient(circle at 78% 18%,rgba(214,169,77,.10),transparent 27%)!important;
+}
+.photo.green{background:radial-gradient(circle,#283b70,#121a2c 72%)!important}
+.photo.sand{background:radial-gradient(circle,#e8e3d7,#d5dbea 72%)!important}
+.photo.blue{background:radial-gradient(circle,#344a86,#151d34 72%)!important}
+.featuredKicker{color:#c6a15b!important}
