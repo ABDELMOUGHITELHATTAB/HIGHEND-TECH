@@ -91,21 +91,21 @@
      const selectedOptions={};
      function applySelectedVariant(){
        selectedVariantRecord=findVariant();
-       if(!selectedVariantRecord){selectedVariantId=null;$("#buyNow").disabled=true;setText("#productPrice","—");$("#comparePrice").hidden=true;$("#discountPill").hidden=true;setText("#productSku","");setText("#productAvailability","Combinaison indisponible");$("#availabilityDot").parentElement.classList.add("out");const sticky=document.querySelector(".productStickyBar .stickyPrice strong");if(sticky)sticky.textContent="—";return;}
+       if(!selectedVariantRecord){selectedVariantId=null;$("#buyNow").disabled=true;setText("#productPrice","—");$("#comparePrice").hidden=true;$("#discountPill").hidden=true;setText("#productSku","");setText("#productAvailability","غير متوفر");$("#availabilityDot").parentElement.classList.add("out");const sticky=document.querySelector(".productStickyBar .stickyPrice strong");if(sticky)sticky.textContent="—";return;}
        selectedVariantId=selectedVariantRecord.id;selectedVariant=selectedVariantRecord.options.map(o=>{const g=variantGroups.find(x=>x.id===o.group_id);return g.name+": "+o.value;}).join(" · ");
        currentPrice=Number(selectedVariantRecord.price||0);currentComparePrice=Number(selectedVariantRecord.compare_at_price||0);
        setText("#productPrice",money(currentPrice));const old=$("#comparePrice"),discount=$("#discountPill");
        old.hidden=!(currentComparePrice>currentPrice);if(!old.hidden)old.textContent=money(currentComparePrice);
        discount.hidden=!(currentComparePrice>currentPrice);if(!discount.hidden)discount.textContent="-"+Math.round((1-currentPrice/currentComparePrice)*100)+"%";
        setText("#variantSelected",selectedVariant);setText("#productSku",selectedVariantRecord.sku?"Réf. "+selectedVariantRecord.sku:(product.sku?"Réf. "+product.sku:""));
-       const stock=Number(selectedVariantRecord.stock_quantity||0)>0;$("#availabilityDot").parentElement.classList.toggle("out",!stock);setText("#productAvailability",stock?"En stock — prêt à être commandé":"Rupture de stock");$("#buyNow").disabled=!stock;
+       const stock=Number(selectedVariantRecord.stock_quantity||0)>0;$("#availabilityDot").parentElement.classList.toggle("out",!stock);setText("#productAvailability",stock?"متوفر":"غير متوفر");$("#buyNow").disabled=!stock;
        variantOptionsEl.querySelectorAll("[data-variant-value]").forEach(b=>{const active=selectedOptions[b.dataset.groupId]===b.dataset.variantValue;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
        const selectedColor=selectedVariantRecord.options.find(o=>o.image_url),imageUrl=selectedVariantRecord.image_url||selectedColor?.image_url;
        if(imageUrl&&/^https?:\/\//i.test(imageUrl)){const main=$("#productImage");main.src=imageUrl;main.alt=product.name+" — "+selectedVariant;$("#lightboxImage").src=imageUrl;$("#lightboxImage").alt=main.alt;}else{const main=$("#productImage");if(images[0]?.url){main.src=images[0].url;main.alt=images[0].alt||product.name;$("#lightboxImage").src=images[0].url;$("#lightboxImage").alt=main.alt;}}
        const stickyPrice=document.querySelector(".productStickyBar .stickyPrice strong");if(stickyPrice)stickyPrice.textContent=money(currentPrice);
      }
      if(variantGroups.length){
-       if(!availableVariants.length){variantBlock.hidden=false;variantOptionsEl.innerHTML='<p class="variantUnavailable">Aucune combinaison disponible pour le moment.</p>';$("#buyNow").disabled=true;setText("#productAvailability","Rupture de stock");}
+       if(!availableVariants.length){variantBlock.hidden=false;variantOptionsEl.innerHTML='<p class="variantUnavailable">Aucune combinaison disponible pour le moment.</p>';$("#buyNow").disabled=true;setText("#productAvailability","غير متوفر");}
        else{
          variantBlock.hidden=false;variantGroups.forEach(g=>{const first=availableVariants[0].options.find(o=>o.group_id===g.id);selectedOptions[g.id]=first?.value||"";});
          variantOptionsEl.innerHTML=variantGroups.map(g=>{
