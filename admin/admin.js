@@ -305,10 +305,14 @@ async function normalizeProductImage(file){
   const scale=Math.min(size*.92/image.naturalWidth,size*.92/image.naturalHeight);
   const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
   ctx.drawImage(image,(size-width)/2,(size-height)/2,width,height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.9));
-  if(!blob||blob.type!=="image/webp")throw new Error("La conversion WebP a échoué. Essayez une image JPG ou PNG.");
-  const output=new File([blob],(file.name.replace(/\.[^.]+$/,"")||"highend-product")+".webp",{type:"image/webp",lastModified:Date.now()});
-  if(output.size>5*1024*1024)throw new Error("L’image reste supérieure à 5 Mo après optimisation. Choisissez une photo plus légère.");
+  // Prefer WebP, but fall back to JPEG when canvas WebP encoding is unavailable.
+  const toBlob=(type,quality)=>new Promise(resolve=>canvas.toBlob(resolve,type,quality));
+  let blob=null,extension="webp";
+  try{blob=await toBlob("image/webp",.88);}catch{}
+  if(!blob||blob.type!=="image/webp"){extension="jpg";try{blob=await toBlob("image/jpeg",.88);}catch{}}
+  if(!blob||!/^image\/(webp|jpeg)$/.test(blob.type))throw new Error("Impossible de convertir cette image sur votre navigateur. Essayez une image JPG ou PNG moins volumineuse.");
+  const output=new File([blob],(file.name.replace(/\.[^.]+$/,"")||"highend-product")+"."+extension,{type:blob.type,lastModified:Date.now()});
+  if(output.size>5*1024*1024)throw new Error("L’image reste supérieure à 5 Mo après optimisation. Choisissez une photo moins volumineuse.");
   return output;
  }finally{URL.revokeObjectURL(imageUrl);}
 }
@@ -414,8 +418,8 @@ async function saveProduct(form){
   for(let i=0;i<items.length;i++){
    const item=items[i];
    if(item.kind==="url"){orderedUrls.push({url:item.url,alt:item.label||name});continue;}
-   const optimized=await normalizeProductImage(item.file),path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+".webp";
-   const up=await db.storage.from("product-images").upload(path,optimized,{contentType:"image/webp",upsert:false});if(up.error)throw up.error;
+   const optimized=await normalizeProductImage(item.file),extension=optimized.type==="image/webp"?"webp":"jpg",path="products/"+pid+"/"+Date.now()+"-"+i+"-"+slug(item.file.name)+"."+extension;
+   const up=await db.storage.from("product-images").upload(path,optimized,{contentType:optimized.type,upsert:false});if(up.error)throw up.error;
    const pub=db.storage.from("product-images").getPublicUrl(path);orderedUrls.push({url:pub.data.publicUrl,alt:name+" — image "+(i+1)});
   }
   const del=await db.from("product_images").delete().eq("product_id",pid);if(del.error)throw del.error;
