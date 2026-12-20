@@ -903,3 +903,22 @@ html,body{width:100%;max-width:100%;overflow-x:clip}main,.siteFooter,.footerMain
   .product{border-radius:19px!important}
   .photo{border-radius:17px!important}
 }
+
+/* Final palette cleanup: no mint/teal surfaces remain in the storefront. */
+.photo:before{
+  background:
+    linear-gradient(#c6a15b,#c6a15b) left top/25px 2px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) left top/2px 25px no-repeat,
+    linear-gradient(#283981,#283981) right top/25px 2px no-repeat,
+    linear-gradient(#283981,#283981) right top/2px 25px no-repeat,
+    linear-gradient(#283981,#283981) left bottom/25px 2px no-repeat,
+    linear-gradient(#283981,#283981) left bottom/2px 25px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) right bottom/25px 2px no-repeat,
+    linear-gradient(#c6a15b,#c6a15b) right bottom/2px 25px no-repeat,
+    radial-gradient(ellipse at 50% 78%,rgba(40,57,129,.12),transparent 48%),
+    radial-gradient(circle at 78% 18%,rgba(214,169,77,.10),transparent 27%)!important;
+}
+.photo.green{background:radial-gradient(circle,#283b70,#121a2c 72%)!important}
+.photo.sand{background:radial-gradient(circle,#e8e3d7,#d5dbea 72%)!important}
+.photo.blue{background:radial-gradient(circle,#344a86,#151d34 72%)!important}
+.featuredKicker{color:#c6a15b!important}
