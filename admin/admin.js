@@ -372,13 +372,26 @@ async function loadVariantEditor(form,product){
  rowsEl.addEventListener("click",e=>{const b=e.target.closest("[data-duplicate-variant],[data-move-up],[data-move-down]");if(!b)return;const i=Number(b.dataset.duplicateVariant??b.dataset.moveUp??b.dataset.moveDown),v=form._htVariants[i];if(b.hasAttribute("data-move-up")||b.hasAttribute("data-move-down")){const next=i+(b.hasAttribute("data-move-up")?-1:1);if(next<0||next>=form._htVariants.length)return;form._htVariants.splice(i,1);form._htVariants.splice(next,0,v);renderRows();return;}const target=form._htVariants[i+1];if(!target){toast("Aucune combinaison suivante pour recevoir ces réglages.");return;}target.price=v.price;target.price_adjustment=v.price_adjustment;target.compare_at_price=v.compare_at_price;target.stock_quantity=v.stock_quantity;target.is_active=v.is_active;target.image_url=v.image_url;target.sku=v.sku? v.sku+"-COPY":target.sku;renderRows();toast("Réglages copiés vers la combinaison suivante.");});
  renderGroups();renderRows();
 }
+async function uniqueProductSlug(value,excludeId){
+ const base=slug(value)||"produit";
+ for(let attempt=1;attempt<=1000;attempt++){
+  const candidate=attempt===1?base:base+"-"+attempt;
+  let query=db.from("products").select("id").eq("slug",candidate);
+  if(excludeId)query=query.neq("id",excludeId);
+  const check=await query.limit(1);
+  if(check.error)throw check.error;
+  if(!check.data?.length)return candidate;
+ }
+ throw new Error("Impossible de générer une URL unique pour ce produit. Modifiez le slug manuellement.");
+}
 async function saveProduct(form){
  const f=new FormData(form),id=f.get("id"),name=String(f.get("name")).trim(),items=form._htImageItems||[];
+ const productSlug=await uniqueProductSlug(String(f.get("slug")||"").trim()||name,id);
  if(form._htVariantGroups?.length&&form._htVariantNeedsGeneration)throw new Error("Les groupes ou leurs options ont changé. Régénérez les combinaisons avant l’enregistrement.");
  if(form._htVariantGroups?.length&&!form._htVariants?.length)throw new Error("Générez au moins une combinaison avant l’enregistrement.");
  if(id&&!form._htVariantGroups?.length){const existing=await db.from("product_variant_groups").select("id").eq("product_id",id).eq("is_active",true).limit(1);if(existing.error)throw existing.error;if(existing.data?.length)throw new Error("Ce produit possède déjà des variantes. Désactivez-les individuellement ou restaurez leurs groupes avant de continuer.");}
  const payload={
-  name,slug:slug(String(f.get("slug")||"").trim()||name),brand:String(f.get("brand")||"").trim()||null,sku:String(f.get("sku")||"").trim()||null,
+  name,slug:productSlug,brand:String(f.get("brand")||"").trim()||null,sku:String(f.get("sku")||"").trim()||null,
   category_id:f.get("category_id")||null,price:Number(f.get("price")),compare_at_price:String(f.get("compare_at_price")||"").trim()===""?null:Number(f.get("compare_at_price")),
   stock_quantity:Number(f.get("stock_quantity")||0),low_stock_threshold:Number(f.get("low_stock_threshold")||0),status:f.get("status"),
   short_description:String(f.get("short_description")||""),description:String(f.get("description")||""),
