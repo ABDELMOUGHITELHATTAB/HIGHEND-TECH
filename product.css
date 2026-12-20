@@ -270,3 +270,6 @@
  .productPage .productHeader .whatsappBtn{height:38px;padding:0 11px;font-size:9px}
  .productPage .productHeader .headerSearch{height:40px}
 }
+
+/* Variant choices on product page */
+.variantBlock{display:grid;gap:15px}.variantChoiceGroup{display:grid;gap:9px}.variantChoiceHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}.variantChoiceHeading b{font-size:12px;letter-spacing:.04em;text-transform:uppercase}.variantChoiceHeading small{font-size:12px;color:var(--muted)}.variantChoiceValues{display:flex;flex-wrap:wrap;gap:9px}.variantOption.colorOption{width:39px;height:39px;padding:4px;border-radius:50%;display:grid;place-items:center}.variantOption.colorOption span{width:100%;height:100%;border-radius:50%;background:var(--variant-color);border:1px solid rgba(20,30,50,.13)}.variantOption.colorOption.active{outline:2px solid var(--blue);outline-offset:3px}.variantUnavailable{color:var(--muted);font-size:13px}
