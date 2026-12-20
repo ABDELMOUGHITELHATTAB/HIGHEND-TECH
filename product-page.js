@@ -208,6 +208,9 @@
       const totalQuantity=variantGroups.length?orderCart.reduce((sum,item)=>sum+item.quantity,0):quantity;
       const city=citySelect.value,rate=city?shippingRates.get(city.toLocaleLowerCase("fr")):undefined,fee=!city?null:(rate!==undefined?rate:(shippingDefault>0?shippingDefault:null));
       currentShippingFee=fee;setText("#modalSubtotal",money(subtotal));setText("#modalShipping",fee===null?"Non configurés":money(fee));setText("#modalTotal",fee===null?"—":money(subtotal+fee));setText("#modalQty",totalQuantity);
+      const variantSummary=$("#modalVariantCart");
+      if(variantSummary){variantSummary.hidden=!variantGroups.length;variantSummary.innerHTML=variantGroups.length?orderCart.map(item=>'<div><span>'+esc(item.label)+'</span><b>'+item.quantity+' × '+money(item.price)+'</b></div>').join(""):"";}
+
       if(variantGroups.length){setText("#modalProductName",product.name+" · "+orderCart.length+" combinaison(s)");setText("#modalProductPrice",money(subtotal));}
     }
     function openOrder(){
