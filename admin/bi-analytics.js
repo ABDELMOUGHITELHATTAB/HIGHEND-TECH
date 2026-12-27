@@ -67,7 +67,7 @@ function calc(d){
  const incompleteOrders=delivered.filter(o=>!itemOrders.has(o.id)).length;
  const cost=(missing.length||incompleteOrders)?null:sold.reduce((a,i)=>a+Number(i.quantity)*costMap.get(i.product_id),0);
  const sales=sum(delivered,"total"), merchandise=sum(delivered,"subtotal")-sum(delivered,"discount_total");
- const expenses=sum(d.expenses,"amount"), prevSales=sum(d.previous.filter(o=>o.status==="delivered"),"total");
+ const expenses=sum(d.expenses,"amount"), previousDelivered=d.previous.filter(o=>o.status==="delivered"), prevSales=sum(previousDelivered,"total");
  const customers=new Map();delivered.forEach(o=>{if(o.customer_id)customers.set(o.customer_id,(customers.get(o.customer_id)||0)+1);});
  const products=new Map(d.products.map(p=>[p.id,p])), cats=new Map(d.categories.map(c=>[c.id,c.name]));
  const byProduct=new Map(),byCategory=new Map(),byVariant=new Map();
@@ -88,8 +88,9 @@ function calc(d){
  const step=Math.max(1,Math.ceil(d.p.days/45));
  for(let a=d.p.a;a<d.p.b;a=add(a,step))buckets.set(day(a),{label:day(a),sales:0,orders:0});
  d.orders.forEach(o=>{const t=new Date(o.created_at), index=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(d.p.a.getFullYear(),d.p.a.getMonth(),d.p.a.getDate()))/86400000/step);const b=[...buckets.values()][index];if(b){b.orders++;if(o.status==="delivered")b.sales+=Number(o.total);}});
- return {delivered,sold,cost,missing,incompleteOrders,sales,merchandise,expenses,prevSales,customers,low,inventory,status,buckets:[...buckets.values()],top:ranked(byProduct),cats:ranked(byCategory),variants:ranked(byVariant)};
+ return {delivered,sold,cost,missing,incompleteOrders,sales,merchandise,expenses,prevSales,previousDelivered,customers,low,inventory,status,buckets:[...buckets.values()],top:ranked(byProduct),cats:ranked(byCategory),variants:ranked(byVariant)};
 }
+const change=(current,previous)=>previous?((current-previous)/previous*100).toFixed(1)+" % vs période précédente":"Comparaison indisponible (base nulle)";
 const card=(label,value,note)=>'<div class="bi-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><span>'+esc(note)+'</span></div>';
 const panel=(title,body)=>'<section class="bi-panel"><h3>'+esc(title)+'</h3>'+body+'</section>';
 const list=(rows)=>rows.length?rows.slice(0,8).map(x=>'<div class="bi-row"><span>'+esc(x.label)+'</span><b>'+num(x.qty)+' u. · '+money(x.revenue)+'</b></div>').join(""):'<p>Aucune donnée.</p>';
@@ -106,6 +107,7 @@ function ranking(rows){
  const max=Math.max(1,...rows.map(r=>r.qty));
  return rows.slice(0,8).map((r,i)=>'<div class="bi-rank"><div class="bi-rank-head"><span><em>'+String(i+1).padStart(2,"0")+'</em> '+esc(r.label)+'</span><b>'+num(r.qty)+' u.</b></div><div class="bi-track"><i style="width:'+Math.max(0,r.qty/max*100)+'%"></i></div><small>'+money(r.revenue)+'</small></div>').join("");
 }
+function rankingAll(rows){return rows.map(r=>'<div class="bi-row"><span>'+esc(r.label)+'</span><b>'+num(r.qty)+' u. · '+money(r.revenue)+'</b></div>').join("");}
 function statusBreakdown(status){
  const names={pending:"Nouveau",confirmed:"Confirmé",processing:"Préparation",shipped:"Expédié",delivered:"Livré",cancelled:"Annulé",returned:"Retourné"};
  const total=Object.values(status).reduce((a,b)=>a+b,0);
@@ -120,9 +122,9 @@ function draw(root,d){
  const fmt=v=>v===null?"Indisponible":money(v);
  root.innerHTML='<div class="bi-kpis">'+
  card("Total livré (TTC, livraison incluse)",money(x.sales),diff)+
- card("Commandes",num(d.orders.length),num(x.delivered.length)+" livrées · "+num(pending)+" en cours")+
+ card("Commandes",num(d.orders.length),change(d.orders.length,d.previous.length)+" · "+num(x.delivered.length)+" livrées")+
  card("Panier moyen livré",x.delivered.length?money(x.sales/x.delivered.length):"—","Total livré / commandes livrées")+
- card("Articles livrés",num(sum(x.sold,"quantity")),"Quantités des commandes livrées")+
+ card("Articles livrés",num(sum(x.sold,"quantity")),num(pending)+" commandes en cours")+
  card("Paiements marqués payés",money(paid),"Hors annulations et retours · non remboursés")+
  card("Marge brute estimée",fmt(profit),x.incompleteOrders?"Commandes sans articles : "+x.incompleteOrders:x.missing.length?"Coûts manquants : "+x.missing.length+" lignes":"Ventes articles nettes − coûts actuels")+
  card("Résultat estimé",fmt(net),"Marge brute − charges saisies ; hors frais de livraison facturés")+
@@ -132,7 +134,7 @@ function draw(root,d){
  card("Valeur du stock",fmt(x.inventory),"Stock actif × coût actuel")+
  card("Charges saisies",money(x.expenses),"Selon la date de dépense")+'</div>'+
  '<div class="bi-grid">'+panel("Ventes livrées · évolution",chart(x.buckets,"sales"))+panel("Commandes · évolution",chart(x.buckets,"orders"))+
- panel("Produits les plus vendus",ranking(x.top))+panel("Catégories · unités et ventes",ranking(x.cats))+
+ panel("Produits les plus vendus",ranking(x.top)+(x.top.length>8?'<details><summary>Voir tous les produits</summary>'+rankingAll(x.top.slice(8))+'</details>':""))+panel("Catégories · unités et ventes",ranking(x.cats))+
  panel("Variantes · unités et ventes",ranking(x.variants))+panel("Statuts des commandes",statusBreakdown(x.status))+
  panel("Alertes de stock actuelles",x.low.slice(0,12).map(p=>'<div class="bi-row"><span>'+esc(p.name)+'</span><b>'+num(p.stock_quantity)+' / seuil '+num(p.low_stock_threshold)+'</b></div>').join("")||"<p>Aucune alerte.</p>")+
  '</div><details class="bi-panel"><summary>Commandes de la période · détail</summary>'+d.orders.map(o=>'<div class="bi-row"><span>#'+esc(o.order_number)+' · '+esc(o.status)+'</span><b>'+money(Number(o.total))+'</b></div>').join("")+'</details>'+
@@ -142,7 +144,7 @@ function draw(root,d){
 function exportCsv(){
  if(!report)return;
  const {d,x,profit,net,paid}=report;
- const rows=[["Période début",day(d.p.a)],["Période fin",day(add(d.p.b,-1))],["Total livré",x.sales],["Total commandes",d.orders.length],["Livrées",x.delivered.length],["Paiements marqués payés",paid],["Marge brute estimée",profit??"Indisponible"],["Résultat estimé",net??"Indisponible"],["Charges",x.expenses],["Stock faible",x.low.length],["Valeur stock",x.inventory??"Indisponible"],[],["Produit","Unités","Ventes articles"],...x.top.map(t=>[t.label,t.qty,t.revenue])];
+ const rows=[["Période début",day(d.p.a)],["Période fin",day(add(d.p.b,-1))],["Total livré",x.sales],["Total commandes",d.orders.length],["Livrées",x.delivered.length],["Paiements marqués payés",paid],["Marge brute estimée",profit??"Indisponible"],["Résultat estimé",net??"Indisponible"],["Charges",x.expenses],["Stock faible",x.low.length],["Valeur stock",x.inventory??"Indisponible"],["Total livré période précédente",x.prevSales],["Commandes période précédente",d.previous.length],[],["Produit","Unités","Ventes articles"],...x.top.map(t=>[t.label,t.qty,t.revenue]),[],["Catégorie","Unités","Ventes articles"],...x.cats.map(t=>[t.label,t.qty,t.revenue]),[],["Variante","Unités","Ventes articles"],...x.variants.map(t=>[t.label,t.qty,t.revenue]),[],["Date / début du groupe","Commandes","Total livré"],...x.buckets.map(b=>[b.label,b.orders,b.sales]),[],["Statut","Commandes"],...Object.entries(x.status)];
  const cell=v=>{let s=String(v??"");if(typeof v==="string"&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  const blob=new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="highend-analytics-"+day(d.p.a)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
