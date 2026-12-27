@@ -63,7 +63,9 @@ function calc(d){
  const delivered=d.orders.filter(o=>o.status==="delivered"), ids=new Set(delivered.map(o=>o.id));
  const sold=d.items.filter(i=>ids.has(i.order_id)), costMap=new Map(d.costs.map(c=>[c.product_id,Number(c.cost_price)]));
  const missing=sold.filter(i=>!costMap.has(i.product_id));
- const cost=missing.length?null:sold.reduce((a,i)=>a+Number(i.quantity)*costMap.get(i.product_id),0);
+ const itemOrders=new Set(sold.map(i=>i.order_id));
+ const incompleteOrders=delivered.filter(o=>!itemOrders.has(o.id)).length;
+ const cost=(missing.length||incompleteOrders)?null:sold.reduce((a,i)=>a+Number(i.quantity)*costMap.get(i.product_id),0);
  const sales=sum(delivered,"total"), merchandise=sum(delivered,"subtotal")-sum(delivered,"discount_total");
  const expenses=sum(d.expenses,"amount"), prevSales=sum(d.previous.filter(o=>o.status==="delivered"),"total");
  const customers=new Map();delivered.forEach(o=>{if(o.customer_id)customers.set(o.customer_id,(customers.get(o.customer_id)||0)+1);});
@@ -86,7 +88,7 @@ function calc(d){
  const step=Math.max(1,Math.ceil(d.p.days/45));
  for(let a=d.p.a;a<d.p.b;a=add(a,step))buckets.set(day(a),{label:day(a),sales:0,orders:0});
  d.orders.forEach(o=>{const t=new Date(o.created_at), index=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(d.p.a.getFullYear(),d.p.a.getMonth(),d.p.a.getDate()))/86400000/step);const b=[...buckets.values()][index];if(b){b.orders++;if(o.status==="delivered")b.sales+=Number(o.total);}});
- return {delivered,sold,cost,missing,sales,merchandise,expenses,prevSales,customers,low,inventory,status,buckets:[...buckets.values()],top:ranked(byProduct),cats:ranked(byCategory),variants:ranked(byVariant)};
+ return {delivered,sold,cost,missing,incompleteOrders,sales,merchandise,expenses,prevSales,customers,low,inventory,status,buckets:[...buckets.values()],top:ranked(byProduct),cats:ranked(byCategory),variants:ranked(byVariant)};
 }
 const card=(label,value,note)=>'<div class="bi-kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><span>'+esc(note)+'</span></div>';
 const panel=(title,body)=>'<section class="bi-panel"><h3>'+esc(title)+'</h3>'+body+'</section>';
@@ -108,7 +110,7 @@ function draw(root,d){
  card("Panier moyen livré",x.delivered.length?money(x.sales/x.delivered.length):"—","Total livré / commandes livrées")+
  card("Articles livrés",num(sum(x.sold,"quantity")),"Quantités des commandes livrées")+
  card("Paiements marqués payés",money(paid),"Hors annulations et retours · non remboursés")+
- card("Marge brute estimée",fmt(profit),x.missing.length?"Coûts manquants : "+x.missing.length+" lignes":"Ventes articles nettes − coûts actuels")+
+ card("Marge brute estimée",fmt(profit),x.incompleteOrders?"Commandes sans articles : "+x.incompleteOrders:x.missing.length?"Coûts manquants : "+x.missing.length+" lignes":"Ventes articles nettes − coûts actuels")+
  card("Résultat estimé",fmt(net),"Marge brute − charges saisies ; hors frais de livraison facturés")+
  card("Marge estimée",profit===null||!x.merchandise?"—":(profit/x.merchandise*100).toFixed(1)+" %","Marge brute / ventes articles nettes")+
  card("Clients récurrents",num([...x.customers.values()].filter(n=>n>1).length),"Au moins 2 livraisons sur la période, avec ID client")+
