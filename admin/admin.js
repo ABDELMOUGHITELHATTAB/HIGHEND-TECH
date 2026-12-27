@@ -184,16 +184,7 @@ function customersPage(){
  '<div class="toolbar"><input id="customerSearch" placeholder="Nom ou numéro de téléphone…"></div><div class="table-wrap"><table><thead><tr><th>CLIENT</th><th>TÉLÉPHONE</th><th>VILLE</th><th>COMMANDES</th><th>ACHATS CUMULÉS</th><th></th></tr></thead><tbody id="customerRows">'+rows+'</tbody></table></div>';
 }
 function analyticsPage(){
- const list=ordersForRange(),revenue=list.reduce((n,o)=>n+Number(o.total),0);
- const expense=state.expenses.filter(e=>new Date(e.expense_date)>=rangeStart()).reduce((n,e)=>n+Number(e.amount),0);
- const costByOrder={};state.items.forEach(it=>{const order=state.orders.find(o=>o.id===it.order_id);if(order&&order.status==="delivered"&&new Date(order.created_at)>=rangeStart()){costByOrder[it.order_id]=(costByOrder[it.order_id]||0)+Number(it.quantity)*Number(state.costs[it.product_id]||0);}});
- const cost=Object.values(costByOrder).reduce((a,b)=>a+b,0),margin=revenue-cost-expense;
- const top={};state.items.forEach(it=>{top[it.product_name]=(top[it.product_name]||0)+Number(it.quantity);});
- const best=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,7);
- return pageHead("PILOTAGE","Analyses & rentabilité","Indicateurs calculés à partir des commandes réellement enregistrées.",'<button class="btn secondary" data-action="export-analytics">↓ Export Excel</button>')+
- '<div class="toolbar"><select id="analyticsRange"><option value="day" '+(state.range==="day"?"selected":"")+'>Aujourd’hui</option><option value="week" '+(state.range==="week"?"selected":"")+'>7 derniers jours</option><option value="month" '+(state.range==="month"?"selected":"")+'>Mois en cours</option><option value="year" '+(state.range==="year"?"selected":"")+'>Année en cours</option></select></div>'+
- '<div class="stats-grid">'+statCard("Chiffre d’affaires",money(revenue),"◈",list.length+" commandes livrées")+statCard("Coût des produits",money(cost),"▦","Basé sur les coûts renseignés")+statCard("Charges enregistrées",money(expense),"↘","Registre des dépenses")+statCard("Résultat estimé",money(margin),"⌁","Après coûts et charges","green")+'</div>'+
- '<div class="grid-two"><section class="panel"><div class="panel-head"><div><h3>Meilleures ventes</h3><p>Quantités commandées · historique complet</p></div></div>'+ (best.length?best.map((x,i)=>'<div class="order-row"><div class="order-mark">0'+(i+1)+'</div><div class="order-main"><b>'+esc(x[0])+'</b><small>Unités vendues</small></div><div class="order-amount">'+x[1]+'</div></div>').join(""):empty("Pas encore de ventes"))+'</section><section class="panel"><div class="panel-head"><div><h3>Lecture du résultat</h3><p>Transparence du calcul</p></div></div><div class="detail-grid"><div class="detail-box"><small>Ventes livrées</small><b>'+money(revenue)+'</b></div><div class="detail-box"><small>Coût d’achat</small><b>'+money(cost)+'</b></div><div class="detail-box"><small>Charges saisies</small><b>'+money(expense)+'</b></div><div class="detail-box"><small>Résultat estimé</small><b>'+money(margin)+'</b></div></div><p class="subtle" style="font-size:10px;line-height:1.7;margin-top:15px">Le résultat reste estimatif : renseignez les coûts d’achat et toutes les charges, notamment le coût réel du transporteur. Les frais de livraison facturés au client ne sont pas assimilés au coût transporteur.</p></section></div>';
+ return pageHead("PILOTAGE · BUSINESS INTELLIGENCE","Analyses & performance","Suivi des ventes, de la rentabilité estimée et des stocks.")+'<div id="bi-root"></div>';
 }
 function rangeStart(){const d=new Date();if(state.range==="day")d.setHours(0,0,0,0);else if(state.range==="week")d.setDate(d.getDate()-6);else if(state.range==="month")d.setDate(1);else d.setMonth(0,1);return d;}
 function storefrontPage(){
@@ -467,7 +458,7 @@ function bindFilters(){
  $("#productSearch")?.addEventListener("input",filterProducts);$("#productStatus")?.addEventListener("change",filterProducts);$("#categorySearchAdmin")?.addEventListener("input",filterCategoriesAdmin);$("#categoryFilterAdmin")?.addEventListener("change",filterCategoriesAdmin);
  $("#orderSearch")?.addEventListener("input",filterOrders);$("#orderStatus")?.addEventListener("change",filterOrders);
  $("#customerSearch")?.addEventListener("input",filterCustomers);$("#inventorySearch")?.addEventListener("input",filterInventory);
- $("#analyticsRange")?.addEventListener("change",e=>{state.range=e.target.value;render();});
+ if(state.page==="analytics" && window.HT_BI) window.HT_BI.mount(db);
 }
 function filterProducts(){const q=($("#productSearch")?.value||"").toLowerCase(),s=$("#productStatus")?.value||"";$$('#productRows tr').forEach(tr=>{const p=state.products.find(x=>x.id===tr.querySelector("[data-id]")?.dataset.id)||null;const text=tr.innerText.toLowerCase();tr.hidden=!(text.includes(q)&&(!s||text.includes(({active:"actif",draft:"brouillon",archived:"archivé"}[s]))));});}
 function filterOrders(){const q=($("#orderSearch")?.value||"").toLowerCase(),s=$("#orderStatus")?.value||"";$$('#orderRows tr').forEach(tr=>{const o=state.orders.find(x=>x.id===tr.dataset.order);tr.hidden=!(o&&(String(o.order_number).includes(q)||o.customer_name.toLowerCase().includes(q)||o.customer_phone.includes(q))&&(!s||o.status===s));});}
