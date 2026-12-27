@@ -94,8 +94,22 @@ const card=(label,value,note)=>'<div class="bi-kpi"><small>'+esc(label)+'</small
 const panel=(title,body)=>'<section class="bi-panel"><h3>'+esc(title)+'</h3>'+body+'</section>';
 const list=(rows)=>rows.length?rows.slice(0,8).map(x=>'<div class="bi-row"><span>'+esc(x.label)+'</span><b>'+num(x.qty)+' u. · '+money(x.revenue)+'</b></div>').join(""):'<p>Aucune donnée.</p>';
 function chart(buckets,key){
- const max=Math.max(1,...buckets.map(b=>b[key]));
- return '<div class="bi-chart" role="img" aria-label="Évolution par période">'+buckets.map(b=>'<div class="bi-barcol" title="'+esc(b.label+" : "+(key==="sales"?money(b[key]):num(b[key])))+'"><i style="height:'+Math.max(1,b[key]/max*100)+'%"></i></div>').join("")+'</div><p class="bi-muted">'+esc(buckets[0]?.label||"")+' — '+esc(buckets.at(-1)?.label||"")+' · Survoler pour les valeurs</p>';
+ const w=640,h=190,pad=18,max=Math.max(1,...buckets.map(b=>b[key]));
+ const points=buckets.map((b,i)=>({x:pad+(w-2*pad)*(buckets.length===1?0.5:i/(buckets.length-1)),y:h-pad-(h-2*pad)*b[key]/max,b}));
+ const line=points.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ");
+ const id="bi-gradient-"+key;
+ const area=points.length>1?'<polygon points="'+points[0].x+','+(h-pad)+' '+line+' '+points.at(-1).x+','+(h-pad)+'" fill="url(#'+id+')"/>':"";
+ return '<div class="bi-plot"><div class="bi-axis"><span>'+esc(key==="sales"?money(max):num(max))+'</span><span>0</span></div><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Évolution par période" preserveAspectRatio="none"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--blue2)" stop-opacity=".32"/><stop offset="100%" stop-color="var(--blue2)" stop-opacity=".02"/></linearGradient></defs>'+[0,.25,.5,.75,1].map(v=>'<line x1="'+pad+'" x2="'+(w-pad)+'" y1="'+(pad+v*(h-2*pad))+'" y2="'+(pad+v*(h-2*pad))+'" stroke="var(--line)" stroke-dasharray="4 5"/>').join("")+area+'<polyline points="'+line+'" fill="none" stroke="var(--blue2)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="var(--gold)" tabindex="0"><title>'+esc(p.b.label+" · "+(key==="sales"?money(p.b[key]):num(p.b[key])))+'</title></circle>').join("")+'</svg></div><div class="bi-plot-labels"><span>'+esc(buckets[0]?.label||"")+'</span><span>'+esc(buckets.at(-1)?.label||"")+'</span></div>';
+}
+function ranking(rows){
+ if(!rows.length)return '<p class="bi-muted">Aucune donnée pour cette période.</p>';
+ const max=Math.max(1,...rows.map(r=>r.qty));
+ return rows.slice(0,8).map((r,i)=>'<div class="bi-rank"><div class="bi-rank-head"><span><em>'+String(i+1).padStart(2,"0")+'</em> '+esc(r.label)+'</span><b>'+num(r.qty)+' u.</b></div><div class="bi-track"><i style="width:'+Math.max(0,r.qty/max*100)+'%"></i></div><small>'+money(r.revenue)+'</small></div>').join("");
+}
+function statusBreakdown(status){
+ const names={pending:"Nouveau",confirmed:"Confirmé",processing:"Préparation",shipped:"Expédié",delivered:"Livré",cancelled:"Annulé",returned:"Retourné"};
+ const total=Object.values(status).reduce((a,b)=>a+b,0);
+ return total?Object.entries(status).map(([k,v])=>'<div class="bi-rank"><div class="bi-rank-head"><span>'+esc(names[k]||k)+'</span><b>'+num(v)+' · '+(v/total*100).toFixed(0)+' %</b></div><div class="bi-track"><i style="width:'+(v/total*100)+'%"></i></div></div>').join(""):'<p>Aucune commande.</p>';
 }
 function draw(root,d){
  const x=calc(d), diff=x.prevSales?((x.sales-x.prevSales)/x.prevSales*100).toFixed(1)+" % vs période précédente":"Comparaison indisponible (base nulle)";
@@ -118,8 +132,8 @@ function draw(root,d){
  card("Valeur du stock",fmt(x.inventory),"Stock actif × coût actuel")+
  card("Charges saisies",money(x.expenses),"Selon la date de dépense")+'</div>'+
  '<div class="bi-grid">'+panel("Ventes livrées · évolution",chart(x.buckets,"sales"))+panel("Commandes · évolution",chart(x.buckets,"orders"))+
- panel("Produits les plus vendus",list(x.top))+panel("Catégories · unités et ventes",list(x.cats))+
- panel("Variantes · unités et ventes",list(x.variants))+panel("Statuts des commandes",Object.entries(x.status).map(([k,v])=>'<div class="bi-row"><span>'+esc(({pending:"Nouveau",confirmed:"Confirmé",processing:"Préparation",shipped:"Expédié",delivered:"Livré",cancelled:"Annulé",returned:"Retourné"})[k]||k)+'</span><b>'+num(v)+'</b></div>').join("")||"<p>Aucune commande.</p>")+
+ panel("Produits les plus vendus",ranking(x.top))+panel("Catégories · unités et ventes",ranking(x.cats))+
+ panel("Variantes · unités et ventes",ranking(x.variants))+panel("Statuts des commandes",statusBreakdown(x.status))+
  panel("Alertes de stock actuelles",x.low.slice(0,12).map(p=>'<div class="bi-row"><span>'+esc(p.name)+'</span><b>'+num(p.stock_quantity)+' / seuil '+num(p.low_stock_threshold)+'</b></div>').join("")||"<p>Aucune alerte.</p>")+
  '</div><details class="bi-panel"><summary>Commandes de la période · détail</summary>'+d.orders.map(o=>'<div class="bi-row"><span>#'+esc(o.order_number)+' · '+esc(o.status)+'</span><b>'+money(Number(o.total))+'</b></div>').join("")+'</details>'+
  '<p class="bi-muted">Les dates sont celles de création des commandes, dans le fuseau du navigateur. Les ventes livrées ne prouvent pas l’encaissement. Les coûts sont les coûts actuels, pas des coûts historiques. Les charges et coûts de transport ne sont complets que s’ils ont été saisis. Catégories et stock : état actuel. Les retours et remboursements partiels ne sont pas détaillés par ce calcul.</p>';
