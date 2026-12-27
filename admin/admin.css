@@ -147,3 +147,41 @@ body.dark{--aqua:#83eee8;--aqua-bg:#16383b}
 
 .variant-bulk-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.variant-bulk-toolbar>input{width:190px;min-width:150px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 11px var(--font)}.variant-bulk-toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-weight:700}.variant-bulk-toolbar label input,.variant-bulk-toolbar label select{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 10px var(--font)}.variant-bulk-toolbar .btn{padding:9px 11px;font-size:10px}
 undefined
+/* BI V2 — editorial enterprise analytics */
+#bi-root{--bi-accent:var(--blue2);display:grid;gap:16px}
+#bi-root .bi-tools{margin:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;align-items:end}
+#bi-root .bi-tools button{cursor:pointer;transition:background .2s,border-color .2s}
+#bi-root .bi-tools button:hover{border-color:var(--gold)}
+#bi-root .bi-tools select:focus-visible,#bi-root button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+#bi-body{display:grid;gap:18px}
+.bi-kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.bi-kpi{position:relative;overflow:hidden;border:1px solid var(--line);border-top:2px solid var(--blue2);padding:20px;min-height:130px;align-content:start;transition:transform .2s}
+.bi-kpi:hover{transform:translateY(-2px)}
+.bi-kpi strong{font-size:clamp(20px,2.1vw,30px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.bi-kpi small{font-weight:700;font-size:12px}
+.bi-kpi span{font-size:11px}
+.bi-kpi:first-child{grid-column:span 2;background:linear-gradient(120deg,#17367e,#315fce);color:white;border-color:transparent;box-shadow:0 14px 32px rgba(36,73,168,.22)}
+.bi-kpi:first-child strong{color:#fff;font-size:clamp(28px,3vw,42px)}
+.bi-kpi:first-child small,.bi-kpi:first-child span{color:#e2eaff}
+.bi-kpi:first-child:after{content:"";position:absolute;width:150px;height:150px;right:-55px;bottom:-85px;border:1px solid rgba(255,255,255,.3);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.05),0 0 0 45px rgba(255,255,255,.04);pointer-events:none}
+.bi-grid{margin:0;gap:16px}
+.bi-panel{padding:22px;border-radius:20px;min-width:0}
+.bi-panel h3{font-size:17px;letter-spacing:-.025em;margin-bottom:20px}
+.bi-plot{display:flex;align-items:stretch;gap:10px;height:190px}
+.bi-plot svg{width:100%;min-width:0;height:100%;overflow:visible}
+.bi-axis,.bi-plot-labels{display:flex;justify-content:space-between;color:var(--muted);font:500 10px 'DM Mono',monospace}
+.bi-axis{flex-direction:column;padding:12px 0 14px;white-space:nowrap}
+.bi-plot-labels{padding-top:8px}
+.bi-rank{padding:10px 0;border-bottom:1px solid var(--line)}
+.bi-rank:last-child{border-bottom:0}
+.bi-rank-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+.bi-rank-head span{min-width:0;overflow-wrap:anywhere}
+.bi-rank-head em{font:500 10px 'DM Mono',monospace;color:var(--gold);margin-right:5px}
+.bi-rank small{color:var(--muted);font-size:10px}
+.bi-track{height:7px;background:var(--surface2);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:8px 0 4px}
+.bi-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--blue2),var(--gold))}
+.bi-muted{line-height:1.65}
+@media(max-width:650px){.bi-kpi:first-child{grid-column:span 1}.bi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bi-kpi{padding:14px;min-height:110px}.bi-panel{padding:16px}.bi-plot{height:150px}.bi-tools label{flex:1;min-width:130px}}
+@media(max-width:380px){.bi-kpis{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bi-kpi{transition:none}.bi-kpi:hover{transform:none}}
+@media print{.bi-kpi:first-child{background:white;color:black;box-shadow:none}.bi-kpi:first-child strong,.bi-kpi:first-child small,.bi-kpi:first-child span{color:black}.bi-kpi:first-child:after{display:none}}
